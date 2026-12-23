@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { boundsFor, initialWindows, resizeRect, snapTarget, taskViewSlots, windowsReducer } from '../src/lib/window-manager.ts'
+import { boundsFor, initialWindows, resizeRect, saveSession, snapTarget, taskViewSlots, windowsReducer } from '../src/lib/window-manager.ts'
 
 const area = { width: 1280, height: 680 }
 const open = (id, extra = {}) => ({ type: 'open', id, appId: id, title: id, size: { width: 600, height: 400 }, area, ...extra })
@@ -71,4 +71,34 @@ test('task view thumbnails stay on screen and never overlap', () => {
             boxes.slice(i + 1).forEach((b) => assert.ok(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y))
         })
     }
+})
+
+test('snapping one half offers the other windows for the opposite half', () => {
+    const snapped = run(open('a'), open('b'), { type: 'snap', id: 'b', mode: 'left', assist: true })
+    assert.deepEqual(snapped.assist, { zone: 'right', candidates: ['a'] })
+    assert.equal(windowsReducer(snapped, { type: 'focus', id: 'a' }).assist, null)
+    assert.equal(run(open('a'), { type: 'snap', id: 'a', mode: 'left', assist: true }).assist, null)
+})
+
+test('each virtual desktop keeps its own windows', () => {
+    const state = run(open('a'), { type: 'add-desktop' }, open('b'))
+    assert.deepEqual(state.windows.map((w) => w.desktopId), [1, 2])
+    const back = windowsReducer(state, { type: 'switch-desktop', desktopId: 1 })
+    assert.equal(back.activeId, 'a')
+    assert.equal(windowsReducer(back, { type: 'focus', id: 'b' }).desktopId, 2)
+})
+
+test('closing a virtual desktop moves its windows to its neighbour', () => {
+    const state = run(open('a'), { type: 'add-desktop' }, open('b'), { type: 'remove-desktop', desktopId: 2 })
+    assert.deepEqual(state.desktops, [1])
+    assert.deepEqual(state.windows.map((w) => w.desktopId), [1, 1])
+    assert.equal(windowsReducer(state, { type: 'remove-desktop', desktopId: 1 }), state)
+})
+
+test('a saved session comes back with the same stacking and latest payload', () => {
+    const state = run(open('a'), open('b'), { type: 'remember', id: 'a', payload: { folderId: 'x' } }, { type: 'focus', id: 'a' })
+    const restored = windowsReducer(initialWindows, { type: 'restore-session', session: JSON.parse(JSON.stringify(saveSession(state))) })
+    const active = restored.windows.find((w) => w.id === restored.activeId)
+    assert.equal(active.appId, 'a')
+    assert.deepEqual(active.payload, { folderId: 'x' })
 })

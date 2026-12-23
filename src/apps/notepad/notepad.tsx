@@ -5,7 +5,7 @@ import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
-import { useCloseGuard, useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useCloseGuard, useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import FileDialog from '../shared/file-dialog'
 import MenuBar from '../shared/menu-bar'
 import styles from './notepad.module.scss'
@@ -38,6 +38,7 @@ const Notepad = ({ windowId, payload }: AppProps) => {
     const name = file?.name ?? 'Untitled'
     const dirty = text !== saved
     useWindowTitle(windowId, `${dirty ? '*' : ''}${name} - Notepad`)
+    useRestorePayload(windowId, fileId ? { nodeId: fileId } : {})
 
     const finishSave = useCallback((success: boolean) => {
         afterSave.current?.(success)

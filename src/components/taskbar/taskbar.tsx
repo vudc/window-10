@@ -5,6 +5,7 @@ import { useSettings } from '../../system/settings-context'
 import { Flyout, useShell } from '../../system/shell-context'
 import { useBattery } from '../../system/use-battery'
 import { useNow } from '../../system/use-now'
+import { usePower } from '../../system/use-power'
 import { useWindowsApi } from '../../system/windows-context'
 import ActionCenter from '../flyouts/action-center'
 import Battery from '../flyouts/battery'
@@ -25,6 +26,7 @@ const Taskbar = () => {
     const { settings } = useSettings()
     const { dispatch, launch } = useWindowsApi()
     const { charging, level } = useBattery()
+    const power = usePower()
     const now = useNow()
     const [query, setQuery] = useState('')
     const searchInput = useRef<HTMLInputElement>(null)
@@ -74,6 +76,27 @@ const Taskbar = () => {
         openMenu({ x: event.clientX, y: window.innerHeight - 44, items, above: true })
     }
 
+    const openQuickLinks = (event: MouseEvent) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const items = [
+            { label: 'System', onSelect: () => launch('settings', { section: 'about' }) },
+            { label: 'Storage', onSelect: () => launch('settings', { section: 'storage' }) },
+            { label: 'Network Connections', onSelect: () => launch('settings', { section: 'network' }) },
+            { separator: true },
+            { label: 'Command Prompt', onSelect: () => launch('terminal') },
+            { label: 'Task Manager', onSelect: () => launch('taskmgr') },
+            { label: 'Settings', onSelect: () => launch('settings') },
+            { label: 'File Explorer', onSelect: () => launch('explorer') },
+            { label: 'Search', onSelect: () => toggleFlyout('search') },
+            { label: 'Run', onSelect: () => launch('run') },
+            { separator: true },
+            { label: 'Shut down or sign out', items: [{ label: 'Sign out', onSelect: power.signOut }, ...power.menu] },
+            { label: 'Desktop', onSelect: () => dispatch({ type: 'toggle-desktop' }) }
+        ]
+        openMenu({ x: 0, y: window.innerHeight - 40, items, above: true })
+    }
+
     const online = settings.wifi && !settings.airplane && settings.network
 
     return (
@@ -88,7 +111,7 @@ const Taskbar = () => {
             {flyout === 'action-center' && <ActionCenter />}
 
             <div className={styles.taskbar} role="toolbar" aria-label="Taskbar" onContextMenu={openTaskbarMenu}>
-                <button {...toggle('start', 'Start')} className={cn(styles.button, styles.start, { [styles.open]: flyout === 'start' })}>
+                <button {...toggle('start', 'Start')} onContextMenu={openQuickLinks} className={cn(styles.button, styles.start, { [styles.open]: flyout === 'start' })}>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d={WINDOWS_LOGO} />
                     </svg>

@@ -5,7 +5,7 @@ import { hostOf, toUrl } from '../../lib/address'
 import { asset } from '../../lib/asset'
 import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
-import { useWindows, useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useRestorePayload, useWindows, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import styles from './edge.module.scss'
 
 interface Page {
@@ -48,6 +48,7 @@ const Edge = ({ windowId, payload }: AppProps) => {
     const page = tab.stack[tab.index]
     const titleOf = ({ stack, index }: BrowserTab) => (stack[index].fileId ? stack[index].url : hostOf(stack[index].url)) || 'New tab'
     useWindowTitle(windowId, `${titleOf(tab)} - Microsoft Edge`)
+    useRestorePayload(windowId, page.fileId ? { nodeId: page.fileId } : { url: page.url })
 
     useEffect(() => {
         if (addressBar.current) addressBar.current.value = page.url

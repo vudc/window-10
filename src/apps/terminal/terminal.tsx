@@ -1,13 +1,13 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { childrenOf, HOME, pathOf } from '../../lib/file-system'
 import { COMMAND_NAMES, runCommand } from '../../lib/terminal'
-import { AppProps, APPS } from '../../system/apps'
+import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
-import { useWindowsApi } from '../../system/windows-context'
+import { findApp } from '../../system/run-target'
+import { useRestorePayload, useWindowsApi } from '../../system/windows-context'
 import styles from './terminal.module.scss'
 
 const BANNER = 'Microsoft Windows [Version 10.0.19045.3803]\n(c) Microsoft Corporation. All rights reserved.\n\n'
-const APP_ALIASES: Record<string, string> = { calc: 'calculator', cmd: 'terminal', mspaint: 'paint', msedge: 'edge', '.': 'explorer' }
 const MAX_OUTPUT = 60000
 
 const Terminal = ({ windowId, payload }: AppProps) => {
@@ -21,6 +21,7 @@ const Terminal = ({ windowId, payload }: AppProps) => {
     const root = useRef<HTMLDivElement>(null)
     const input = useRef<HTMLInputElement>(null)
     const folder = fs[cwd] ? cwd : HOME
+    useRestorePayload(windowId, { folderId: folder })
     const prompt = `${pathOf(fs, folder)}>`
 
     useEffect(() => {
@@ -28,8 +29,7 @@ const Terminal = ({ windowId, payload }: AppProps) => {
     }, [output])
 
     const start = (target: string) => {
-        const key = target.toLowerCase().replace(/\.exe$/, '')
-        const app = APPS.find(({ id, name }) => id === (APP_ALIASES[key] ?? key) || name.toLowerCase() === key)
+        const app = findApp(target)
         if (!app) return `The system cannot find the file ${target}.`
         launch(app.id, app.id === 'explorer' ? { folderId: folder } : undefined)
         return ''

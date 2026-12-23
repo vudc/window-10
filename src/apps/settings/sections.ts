@@ -10,6 +10,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     { id: 'sound', title: 'Sound', group: 'System', icon: 'volume' },
     { id: 'notifications', title: 'Notifications & actions', group: 'System', icon: 'message' },
     { id: 'storage', title: 'Storage', group: 'System', icon: 'save' },
+    { id: 'multitasking', title: 'Multitasking', group: 'System', icon: 'taskView' },
     { id: 'about', title: 'About', group: 'System', icon: 'info' },
     { id: 'background', title: 'Background', group: 'Personalization', icon: 'picture' },
     { id: 'colors', title: 'Colors', group: 'Personalization', icon: 'brush' },

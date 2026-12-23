@@ -8,14 +8,120 @@
 .backdrop {
     position: absolute;
     inset: 0;
-    display: grid;
-    justify-content: center;
-    padding-top: 28px;
-    font-size: 18px;
     color: #fff;
     background: rgba(0, 0, 0, 0.72);
     pointer-events: auto;
     animation: fade 0.18s;
+}
+
+.empty {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    font-size: 18px;
+    text-align: center;
+}
+
+.desktops {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.desktop {
+    position: relative;
+    width: 128px;
+
+    > button:first-child {
+        width: 100%;
+
+        i {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            justify-content: center;
+            gap: 5px;
+            height: 72px;
+            margin-top: 5px;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        &:hover i {
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+    }
+}
+
+.current > button:first-child i {
+    border-color: color-mix(in srgb, var(--accent) 60%, #fff);
+}
+
+.remove {
+    position: absolute;
+    top: 22px;
+    right: 0;
+    padding: 7px;
+
+    &:hover {
+        background: #e81123;
+    }
+}
+
+.add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 128px;
+    margin-top: 21px;
+    background: rgba(255, 255, 255, 0.12);
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+}
+
+.assist {
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    overflow-y: auto;
+    background: rgba(20, 20, 20, 0.82);
+    pointer-events: auto;
+    animation: fade 0.18s;
+
+    button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 190px;
+        padding: 12px 12px 24px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        border: 3px solid transparent;
+
+        &:hover,
+        &:focus-visible {
+            border-color: #fff;
+        }
+    }
+
+    span {
+        width: 100%;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
 
 @keyframes fade {

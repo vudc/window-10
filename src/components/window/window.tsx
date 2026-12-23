@@ -2,6 +2,7 @@ import cn from 'classnames'
 import { memo, MouseEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { boundsFor, Rect, resizeRect, Slot, snapTarget, WindowMode, WindowState } from '../../lib/window-manager'
 import { appById } from '../../system/apps'
+import { useSettings } from '../../system/settings-context'
 import { MenuItem, useShell } from '../../system/shell-context'
 import { useWindowsApi, useWorkArea } from '../../system/windows-context'
 import AppIcon from '../app-icon'
@@ -23,13 +24,16 @@ interface Gesture {
 interface WindowProps {
     state: WindowState
     active: boolean
+    away?: boolean
     slot?: Slot
+    desktops: number[]
 }
 
-const Window = ({ state, active, slot }: WindowProps) => {
+const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
     const { id, appId, title, mode, minimized, closing, z, payload } = state
     const { dispatch, requestClose } = useWindowsApi()
     const { openMenu, closeFlyout } = useShell()
+    const { settings } = useSettings()
     const area = useWorkArea()
     const app = appById(appId)
     const App = app.component
@@ -82,14 +86,14 @@ const Window = ({ state, active, slot }: WindowProps) => {
             return
         }
         setLive({ ...current.rect, x: current.rect.x + dx, y: Math.max(0, current.rect.y + dy) })
-        setSnap(resizable ? snapTarget(event.clientX, event.clientY, area) : null)
+        setSnap(resizable && settings.snapWindows ? snapTarget(event.clientX, event.clientY, area) : null)
     }
 
     const endGesture = () => {
         const current = gesture.current
         gesture.current = null
         if (current?.moved && live) {
-            if (snap) dispatch({ type: 'set-mode', id, mode: snap })
+            if (snap) dispatch({ type: 'snap', id, mode: snap, assist: settings.snapAssist })
             else dispatch({ type: 'set-rect', id, rect: live })
         }
         setLive(null)
@@ -113,6 +117,18 @@ const Window = ({ state, active, slot }: WindowProps) => {
                 disabled: mode === 'maximized' || !resizable,
                 onSelect: () => dispatch({ type: 'set-mode', id, mode: 'maximized' })
             },
+            ...(desktops.length > 1
+                ? [
+                      {
+                          label: 'Move to',
+                          items: desktops.map((desktopId, index) => ({
+                              label: `Desktop ${index + 1}`,
+                              checked: desktopId === state.desktopId,
+                              onSelect: () => dispatch({ type: 'move-to-desktop', id, desktopId })
+                          }))
+                      }
+                  ]
+                : []),
             { separator: true },
             { label: 'Close', bold: true, onSelect: () => requestClose(id) }
         ]
@@ -146,6 +162,7 @@ const Window = ({ state, active, slot }: WindowProps) => {
                     [styles.slotted]: slot,
                     [styles.closing]: closing
                 })}
+                hidden={away}
                 data-flyout={slot ? true : undefined}
                 style={{
                     left: bounds.x,
@@ -165,6 +182,7 @@ const Window = ({ state, active, slot }: WindowProps) => {
                             dispatch({ type: 'focus', id })
                             closeFlyout()
                         }}
+                        onContextMenu={openSystemMenu}
                     />
                 )}
                 <div

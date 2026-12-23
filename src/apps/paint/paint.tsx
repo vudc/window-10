@@ -8,7 +8,7 @@ import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
-import { useCloseGuard, useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useCloseGuard, useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import FileDialog from '../shared/file-dialog'
 import MenuBar from '../shared/menu-bar'
 import styles from './paint.module.scss'
@@ -70,6 +70,7 @@ const Paint = ({ windowId, payload }: AppProps) => {
 
     const file = fs[fileId]
     useWindowTitle(windowId, `${dirty ? '*' : ''}${file?.name ?? suggested.replace(/\.png$/, '')} - Paint`)
+    useRestorePayload(windowId, fileId ? { nodeId: fileId } : {})
 
     const context = () => canvas.current.getContext('2d', { willReadFrequently: true })
     const snapshot = () => context().getImageData(0, 0, canvas.current.width, canvas.current.height)

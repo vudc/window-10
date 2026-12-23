@@ -7,7 +7,7 @@ import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
-import { useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import styles from './photos.module.scss'
 
 const ZOOM = { min: 0.25, max: 6, step: 1.25 }
@@ -26,6 +26,7 @@ const Photos = ({ windowId, payload }: AppProps) => {
     const index = images.findIndex((node) => node.id === currentId)
     const photo = images[index]
     useWindowTitle(windowId, photo ? `Photos - ${photo.name}` : 'Photos')
+    useRestorePayload(windowId, photo ? { nodeId: photo.id } : {})
 
     const show = (id: string | null) => {
         setCurrentId(id)

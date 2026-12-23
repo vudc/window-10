@@ -11,6 +11,10 @@
     transition: opacity 0.16s, transform 0.16s, visibility 0s;
 }
 
+.window[hidden] {
+    display: none;
+}
+
 .active {
     border-color: var(--accent);
     box-shadow: 0 10px 34px rgba(0, 0, 0, 0.42);

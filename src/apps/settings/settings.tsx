@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import Glyph from '../../components/glyph'
 import { AppProps } from '../../system/apps'
+import { useRestorePayload } from '../../system/windows-context'
 import { PAGES } from './pages'
 import { SETTINGS_SECTIONS } from './sections'
 import styles from './settings.module.scss'
 
-const SettingsApp = ({ payload }: AppProps) => {
+const SettingsApp = ({ windowId, payload }: AppProps) => {
     const [sectionId, setSectionId] = useState(payload.section ?? SETTINGS_SECTIONS[0].id)
     const [query, setQuery] = useState('')
+    useRestorePayload(windowId, { section: sectionId })
     const section = SETTINGS_SECTIONS.find((item) => item.id === sectionId)
     const Page = PAGES[section.id]
     const visible = SETTINGS_SECTIONS.filter(({ title, group }) => `${title} ${group}`.toLowerCase().includes(query.trim().toLowerCase()))

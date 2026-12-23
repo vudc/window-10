@@ -18,11 +18,12 @@ export interface AppDefinition {
     resizable?: boolean
     tile?: 'small' | 'medium' | 'wide'
     keywords?: string
+    hidden?: boolean
 }
 
 const lazy = (loader: () => Promise<{ default: ComponentType<AppProps> }>) => dynamic<AppProps>(loader, { ssr: false })
 
-export const APPS: AppDefinition[] = [
+const ALL_APPS: AppDefinition[] = [
     {
         id: 'calculator',
         name: 'Calculator',
@@ -102,10 +103,21 @@ export const APPS: AppDefinition[] = [
         size: { width: 640, height: 520 },
         singleton: true,
         keywords: 'process performance'
+    },
+    {
+        id: 'run',
+        name: 'Run',
+        component: lazy(() => import('../apps/run/run')),
+        size: { width: 400, height: 190 },
+        singleton: true,
+        resizable: false,
+        hidden: true
     }
 ]
 
-export const appById = (id: string) => APPS.find((app) => app.id === id)
+export const APPS = ALL_APPS.filter((app) => !app.hidden)
+
+export const appById = (id: string) => ALL_APPS.find((app) => app.id === id)
 
 export const searchApps = (query: string) => {
     const needle = query.trim().toLowerCase()

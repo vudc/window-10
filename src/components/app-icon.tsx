@@ -92,6 +92,14 @@ const DRAWINGS: Record<string, ReactNode> = {
             <path d="M13 36l8-10 6 7 3-3 5 6z" fill="#3f8f4f" />
         </>
     ),
+    run: (
+        <>
+            <rect x="3" y="9" width="42" height="30" fill="#fff" stroke="#5b6570" />
+            <rect x="3" y="9" width="42" height="7" fill="#4aa3df" />
+            <path d="M9 27h20" stroke="#9db8cc" strokeWidth="5" />
+            <path d="M30 24l12 5-6 2-2 6z" fill="#22262b" />
+        </>
+    ),
     settings: (
         <>
             <rect x="4" y="4" width="40" height="40" fill="#5b6570" />

@@ -1,5 +1,6 @@
-import { CSSProperties, useEffect, useRef } from 'react'
+import { CSSProperties, useEffect } from 'react'
 import { readableOn } from '../lib/color'
+import { load, save } from '../lib/storage'
 import { FilesProvider } from '../system/files-context'
 import { SettingsProvider, useSettings } from '../system/settings-context'
 import { Phase, ShellProvider, useShell } from '../system/shell-context'
@@ -12,6 +13,7 @@ import BootScreen from './lock-screen/boot-screen'
 import LockScreen from './lock-screen/lock-screen'
 import lockStyles from './lock-screen/lock-screen.module.scss'
 import Taskbar from './taskbar/taskbar'
+import Switcher from './switcher/switcher'
 import Toasts from './toasts/toasts'
 import { wallpaperStyle } from './wallpaper'
 import WindowLayer from './window-layer/window-layer'
@@ -46,7 +48,6 @@ const Overlay = () => {
 const Screen = () => {
     const { phase, setPhase, notify } = useShell()
     const { settings } = useSettings()
-    const welcomed = useRef(false)
     usePhaseTimer()
 
     useEffect(() => {
@@ -59,10 +60,12 @@ const Screen = () => {
     }, [settings.theme, settings.transparency, settings.accentTaskbar, settings.accent])
 
     useEffect(() => {
-        if (phase !== 'desktop' || welcomed.current) return
-        welcomed.current = true
+        if (phase !== 'desktop' || load('welcomed')) return
         const timer = setTimeout(
-            () => notify({ appId: 'settings', title: 'Welcome to Windows 10', body: 'Right-click the desktop to make it yours.' }),
+            () => {
+                save('welcomed', true)
+                notify({ appId: 'settings', title: 'Welcome to Windows 10', body: 'Right-click the desktop to make it yours.' })
+            },
             1200
         )
         return () => clearTimeout(timer)
@@ -88,6 +91,7 @@ const Screen = () => {
                 <WindowLayer />
                 <Taskbar />
                 <Toasts />
+                <Switcher />
             </div>
             {phase === 'lock' && <LockScreen />}
             <Dialog />

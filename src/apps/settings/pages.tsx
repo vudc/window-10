@@ -1,4 +1,5 @@
 import cn from 'classnames'
+import { Fragment } from 'react'
 import { NETWORKS } from '../../components/flyouts/network'
 import Slider from '../../components/slider'
 import { wallpaperStyle } from '../../components/wallpaper'
@@ -126,6 +127,43 @@ const StoragePage = () => {
             <button className={styles.button} onClick={reset}>
                 Get started
             </button>
+        </>
+    )
+}
+
+const SHORTCUTS = [
+    ['Ctrl + `', 'Switch between windows'],
+    ['Ctrl + Alt + Up', 'Open Task View'],
+    ['Ctrl + Alt + Left or Right', 'Switch between desktops'],
+    ['Ctrl + Alt + N', 'New desktop'],
+    ['Ctrl + Alt + D', 'Show the desktop'],
+    ['Ctrl + Alt + R', 'Open Run']
+]
+
+const MultitaskingPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <Toggle
+                label="Snap windows by dragging them to an edge or corner"
+                on={settings.snapWindows}
+                onChange={(snapWindows) => change({ snapWindows })}
+            />
+            <Toggle
+                label="When I snap a window, show what I can snap next to it"
+                on={settings.snapAssist}
+                disabled={!settings.snapWindows}
+                onChange={(snapAssist) => change({ snapAssist })}
+            />
+            <h3>Keyboard shortcuts</h3>
+            <dl className={styles.facts} style={{ gridTemplateColumns: '210px 1fr' }}>
+                {SHORTCUTS.map(([keys, action]) => (
+                    <Fragment key={keys}>
+                        <dt>{keys}</dt>
+                        <dd>{action}</dd>
+                    </Fragment>
+                ))}
+            </dl>
         </>
     )
 }
@@ -296,6 +334,7 @@ export const PAGES: Record<string, () => JSX.Element> = {
     sound: SoundPage,
     notifications: NotificationsPage,
     storage: StoragePage,
+    multitasking: MultitaskingPage,
     about: AboutPage,
     background: BackgroundPage,
     colors: ColorsPage,

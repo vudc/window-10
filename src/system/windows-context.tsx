@@ -1,5 +1,6 @@
 import { createContext, MutableRefObject, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { initialWindows, Size, WindowAction, WindowPayload, windowsReducer, WindowsState } from '../lib/window-manager'
+import { load, save } from '../lib/storage'
+import { initialWindows, SavedSession, saveSession, Size, WindowAction, WindowPayload, windowsOn, windowsReducer, WindowsState } from '../lib/window-manager'
 import { appById } from './apps'
 import { useShell } from './shell-context'
 
@@ -23,18 +24,39 @@ const WindowsStateContext = createContext<WindowsState>(null)
 const WindowsApiContext = createContext<WindowsApi>(null)
 const AreaContext = createContext<Size>(null)
 
+const restoreSession = (empty: WindowsState) => {
+    const session = load<SavedSession>('session')
+    if (!session?.windows || !session.desktops?.includes(session.desktopId)) return empty
+    const windows = session.windows.filter((w) => appById(w.appId) && session.desktops.includes(w.desktopId))
+    return windowsReducer(empty, { type: 'restore-session', session: { ...session, windows } })
+}
+
 export const WindowsProvider = ({ children }: { children: ReactNode }) => {
     const { closeFlyout } = useShell()
-    const [state, dispatch] = useReducer(windowsReducer, initialWindows)
+    const [state, dispatch] = useReducer(windowsReducer, initialWindows, restoreSession)
     const [areaSize, setAreaSize] = useState(readArea)
     const area = useRef(areaSize)
     const latest = useRef(state)
-    const sequence = useRef(0)
+    const sequence = useRef(state.windows.length)
     const guards = useRef(new Map<string, CloseGuard>())
 
     useLayoutEffect(() => {
         latest.current = state
     }, [state])
+
+    useEffect(() => {
+        save('session', saveSession(state))
+    }, [state])
+
+    useEffect(() => {
+        const warnUnsaved = (event: BeforeUnloadEvent) => {
+            if (!guards.current.size) return
+            event.preventDefault()
+            event.returnValue = ''
+        }
+        window.addEventListener('beforeunload', warnUnsaved)
+        return () => window.removeEventListener('beforeunload', warnUnsaved)
+    }, [])
 
     useEffect(() => {
         const onResize = () => {
@@ -58,6 +80,7 @@ export const WindowsProvider = ({ children }: { children: ReactNode }) => {
                 size: app.size,
                 area: area.current,
                 singleton: app.singleton,
+                corner: app.resizable === false,
                 payload
             })
         },
@@ -108,6 +131,17 @@ export const useWorkArea = () => useContext(AreaContext)
 export const useWindowTitle = (id: string, title: string) => {
     const { dispatch } = useWindowsApi()
     useEffect(() => dispatch({ type: 'set-title', id, title }), [dispatch, id, title])
+}
+
+export const useDesktopWindows = () => {
+    const state = useWindows()
+    return useMemo(() => windowsOn(state, state.desktopId), [state])
+}
+
+export const useRestorePayload = (id: string, payload: WindowPayload) => {
+    const { dispatch } = useWindowsApi()
+    const key = JSON.stringify(payload)
+    useEffect(() => dispatch({ type: 'remember', id, payload: JSON.parse(key) }), [dispatch, id, key])
 }
 
 export const useCloseGuard = (id: string, guard: CloseGuard | null) => {

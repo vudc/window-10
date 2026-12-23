@@ -27,6 +27,8 @@ export interface Settings {
     batterySaver: boolean
     language: 'ENG' | 'VIE'
     clock24: boolean
+    snapWindows: boolean
+    snapAssist: boolean
     showSeconds: boolean
     iconSize: IconSize
     showIcons: boolean
@@ -83,6 +85,8 @@ export const defaultSettings: Settings = {
     batterySaver: false,
     language: 'ENG',
     clock24: false,
+    snapWindows: true,
+    snapAssist: true,
     showSeconds: false,
     iconSize: 'medium',
     showIcons: true,

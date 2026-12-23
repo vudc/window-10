@@ -29,7 +29,30 @@ export interface WindowState {
     minimized: boolean
     closing: boolean
     z: number
+    desktopId: number
     payload: WindowPayload
+    restore?: WindowPayload
+}
+
+export interface SnapAssist {
+    zone: SnapZone
+    candidates: string[]
+}
+
+export interface SavedWindow {
+    appId: string
+    title: string
+    rect: Rect
+    mode: WindowMode
+    minimized: boolean
+    desktopId: number
+    payload: WindowPayload
+}
+
+export interface SavedSession {
+    windows: SavedWindow[]
+    desktops: number[]
+    desktopId: number
 }
 
 export interface WindowsState {
@@ -37,6 +60,9 @@ export interface WindowsState {
     activeId: string | null
     topZ: number
     hiddenByShowDesktop: string[]
+    desktops: number[]
+    desktopId: number
+    assist: SnapAssist | null
 }
 
 export type WindowAction =
@@ -49,14 +75,29 @@ export type WindowAction =
           area: Size
           payload?: WindowPayload
           singleton?: boolean
+          corner?: boolean
       }
     | { type: 'close' | 'begin-close' | 'focus' | 'minimize' | 'toggle-maximize'; id: string }
     | { type: 'set-mode'; id: string; mode: WindowMode }
+    | { type: 'snap'; id: string; mode: WindowMode; assist: boolean }
+    | { type: 'remember'; id: string; payload: WindowPayload }
+    | { type: 'add-desktop' }
+    | { type: 'switch-desktop' | 'remove-desktop'; desktopId: number }
+    | { type: 'move-to-desktop'; id: string; desktopId: number }
+    | { type: 'restore-session'; session: SavedSession }
     | { type: 'set-rect'; id: string; rect: Rect }
     | { type: 'set-title'; id: string; title: string }
     | { type: 'blur' | 'toggle-desktop' | 'reset' }
 
-export const initialWindows: WindowsState = { windows: [], activeId: null, topZ: 1, hiddenByShowDesktop: [] }
+export const initialWindows: WindowsState = {
+    windows: [],
+    activeId: null,
+    topZ: 1,
+    hiddenByShowDesktop: [],
+    desktops: [1],
+    desktopId: 1,
+    assist: null
+}
 
 const CASCADE_STEP = 28
 const CASCADE_LENGTH = 8
@@ -65,8 +106,14 @@ const SNAP_CORNER = 90
 const COMPACT_WIDTH = 720
 const VISIBLE_TITLE = 80
 
-const topVisible = (windows: WindowState[]) =>
-    windows.filter((w) => !w.minimized && !w.closing).reduce<WindowState | null>((top, w) => (!top || w.z > top.z ? w : top), null)
+const OPPOSITE: Partial<Record<WindowMode, SnapZone>> = { left: 'right', right: 'left' }
+
+export const windowsOn = ({ windows }: WindowsState, desktopId: number) => windows.filter((w) => w.desktopId === desktopId)
+
+const topVisible = (state: WindowsState) =>
+    windowsOn(state, state.desktopId)
+        .filter((w) => !w.minimized && !w.closing)
+        .reduce<WindowState | null>((top, w) => (!top || w.z > top.z ? w : top), null)
 
 const patch = (state: WindowsState, id: string, change: Partial<WindowState>): WindowsState => ({
     ...state,
@@ -75,10 +122,11 @@ const patch = (state: WindowsState, id: string, change: Partial<WindowState>): W
 
 const raise = (state: WindowsState, id: string, change: Partial<WindowState> = {}): WindowsState => {
     const z = state.topZ + 1
-    return { ...patch(state, id, { ...change, minimized: false, z }), activeId: id, topZ: z, hiddenByShowDesktop: [] }
+    const desktopId = state.windows.find((w) => w.id === id)?.desktopId ?? state.desktopId
+    return { ...patch(state, id, { ...change, minimized: false, z }), desktopId, activeId: id, topZ: z, hiddenByShowDesktop: [] }
 }
 
-const activateNext = (state: WindowsState): WindowsState => ({ ...state, activeId: topVisible(state.windows)?.id ?? null })
+const activateNext = (state: WindowsState): WindowsState => ({ ...state, activeId: topVisible(state)?.id ?? null })
 
 export const initialRect = (size: Size, area: Size, index: number): Rect => {
     const width = Math.min(size.width, area.width)
@@ -92,7 +140,12 @@ export const initialRect = (size: Size, area: Size, index: number): Rect => {
     }
 }
 
-export const windowsReducer = (state: WindowsState, action: WindowAction): WindowsState => {
+const cornerRect = (size: Size, area: Size): Rect => {
+    const width = Math.min(size.width, area.width)
+    return { width, height: size.height, x: 0, y: Math.max(0, area.height - size.height) }
+}
+
+const reduce = (state: WindowsState, action: WindowAction): WindowsState => {
     switch (action.type) {
         case 'open': {
             const existing = action.singleton && state.windows.find((w) => w.appId === action.appId && !w.closing)
@@ -102,14 +155,15 @@ export const windowsReducer = (state: WindowsState, action: WindowAction): Windo
                 id: action.id,
                 appId: action.appId,
                 title: action.title,
-                rect: initialRect(action.size, action.area, state.windows.length),
-                mode: action.area.width < COMPACT_WIDTH ? 'maximized' : 'normal',
+                rect: action.corner ? cornerRect(action.size, action.area) : initialRect(action.size, action.area, state.windows.length),
+                mode: action.area.width < COMPACT_WIDTH && !action.corner ? 'maximized' : 'normal',
                 minimized: false,
                 closing: false,
                 z,
+                desktopId: state.desktopId,
                 payload: action.payload ?? {}
             }
-            return { windows: [...state.windows, opened], activeId: opened.id, topZ: z, hiddenByShowDesktop: [] }
+            return { ...state, windows: [...state.windows, opened], activeId: opened.id, topZ: z, hiddenByShowDesktop: [] }
         }
         case 'begin-close':
             return activateNext(patch(state, action.id, { closing: true }))
@@ -130,6 +184,43 @@ export const windowsReducer = (state: WindowsState, action: WindowAction): Windo
         }
         case 'set-mode':
             return raise(state, action.id, { mode: action.mode })
+        case 'snap': {
+            const snapped = raise(state, action.id, { mode: action.mode })
+            const zone = OPPOSITE[action.mode]
+            const candidates = windowsOn(state, state.desktopId)
+                .filter((w) => w.id !== action.id && !w.minimized && !w.closing)
+                .map((w) => w.id)
+            return action.assist && zone && candidates.length ? { ...snapped, assist: { zone, candidates } } : snapped
+        }
+        case 'remember':
+            return patch(state, action.id, { restore: action.payload })
+        case 'add-desktop': {
+            const desktopId = Math.max(...state.desktops) + 1
+            return { ...state, desktops: [...state.desktops, desktopId], desktopId, activeId: null, hiddenByShowDesktop: [] }
+        }
+        case 'switch-desktop':
+            return state.desktops.includes(action.desktopId) && action.desktopId !== state.desktopId
+                ? activateNext({ ...state, desktopId: action.desktopId, hiddenByShowDesktop: [] })
+                : state
+        case 'remove-desktop': {
+            const position = state.desktops.indexOf(action.desktopId)
+            if (position < 0 || state.desktops.length === 1) return state
+            const target = state.desktops[position === 0 ? 1 : position - 1]
+            return activateNext({
+                ...state,
+                windows: state.windows.map((w) => (w.desktopId === action.desktopId ? { ...w, desktopId: target } : w)),
+                desktops: state.desktops.filter((id) => id !== action.desktopId),
+                desktopId: state.desktopId === action.desktopId ? target : state.desktopId,
+                hiddenByShowDesktop: []
+            })
+        }
+        case 'move-to-desktop':
+            return state.desktops.includes(action.desktopId) ? activateNext(patch(state, action.id, { desktopId: action.desktopId })) : state
+        case 'restore-session': {
+            const { desktops, desktopId, windows } = action.session
+            const restored = windows.map((w, index) => ({ ...w, id: `w${index + 1}`, closing: false, z: index + 2 }))
+            return activateNext({ ...initialWindows, windows: restored, desktops, desktopId, topZ: windows.length + 1 })
+        }
         case 'set-rect':
             return patch(state, action.id, { rect: action.rect, mode: 'normal' })
         case 'set-title': {
@@ -139,11 +230,13 @@ export const windowsReducer = (state: WindowsState, action: WindowAction): Windo
         case 'blur':
             return state.activeId === null ? state : { ...state, activeId: null }
         case 'toggle-desktop': {
-            const visible = state.windows.filter((w) => !w.minimized).map((w) => w.id)
+            const visible = windowsOn(state, state.desktopId)
+                .filter((w) => !w.minimized)
+                .map((w) => w.id)
             if (visible.length > 0) {
                 return {
                     ...state,
-                    windows: state.windows.map((w) => ({ ...w, minimized: true })),
+                    windows: state.windows.map((w) => (visible.includes(w.id) ? { ...w, minimized: true } : w)),
                     activeId: null,
                     hiddenByShowDesktop: visible
                 }
@@ -155,6 +248,30 @@ export const windowsReducer = (state: WindowsState, action: WindowAction): Windo
             return initialWindows
     }
 }
+
+const KEEPS_ASSIST: WindowAction['type'][] = ['snap', 'set-title', 'remember']
+
+export const windowsReducer = (state: WindowsState, action: WindowAction): WindowsState => {
+    const next = reduce(state, action)
+    return next.assist && !KEEPS_ASSIST.includes(action.type) ? { ...next, assist: null } : next
+}
+
+export const saveSession = ({ windows, desktops, desktopId }: WindowsState): SavedSession => ({
+    desktops,
+    desktopId,
+    windows: [...windows]
+        .filter((w) => !w.closing)
+        .sort((a, b) => a.z - b.z)
+        .map(({ appId, title, rect, mode, minimized, desktopId: home, payload, restore }) => ({
+            appId,
+            title,
+            rect,
+            mode,
+            minimized,
+            desktopId: home,
+            payload: restore ?? payload
+        }))
+})
 
 export const boundsFor = (mode: WindowMode, rect: Rect, area: Size): Rect => {
     const halfWidth = Math.round(area.width / 2)
@@ -206,7 +323,7 @@ export interface Slot {
 }
 
 const SLOT_GAP = 48
-const SLOT_TOP = 60
+const SLOT_TOP = 110
 
 export const taskViewSlots = (rects: Size[], area: Size): Slot[] => {
     if (!rects.length) return []

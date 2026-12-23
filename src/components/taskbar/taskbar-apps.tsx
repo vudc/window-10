@@ -4,7 +4,7 @@ import { WindowState } from '../../lib/window-manager'
 import { appById } from '../../system/apps'
 import { useSettings } from '../../system/settings-context'
 import { MenuItem, useShell } from '../../system/shell-context'
-import { useWindows, useWindowsApi } from '../../system/windows-context'
+import { useDesktopWindows, useWindows, useWindowsApi } from '../../system/windows-context'
 import AppIcon from '../app-icon'
 import Glyph from '../glyph'
 import styles from './taskbar.module.scss'
@@ -13,7 +13,8 @@ const HOVER_DELAY = 350
 const PREVIEW_WIDTH = 190
 
 const TaskbarApps = () => {
-    const { windows, activeId } = useWindows()
+    const { activeId } = useWindows()
+    const windows = useDesktopWindows()
     const { dispatch, launch, requestClose } = useWindowsApi()
     const { settings, change } = useSettings()
     const { openMenu, flyout } = useShell()

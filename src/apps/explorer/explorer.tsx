@@ -26,7 +26,7 @@ import { MenuItem, useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
 import { useFileKeys } from '../../system/use-file-keys'
 import { useSelection } from '../../system/use-selection'
-import { useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import styles from './explorer.module.scss'
 import Tree from './tree'
 
@@ -76,6 +76,7 @@ const Explorer = ({ windowId, payload }: AppProps) => {
     const editable = selected.filter((id) => !fs[id].system)
 
     useWindowTitle(windowId, folder.name)
+    useRestorePayload(windowId, { folderId })
 
     useLayoutEffect(() => {
         if (renamingId && order.includes(renamingId)) setSelected([renamingId])
