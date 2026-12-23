@@ -4,6 +4,7 @@
 
 :root {
     --taskbar-height: 40px;
+    --work-bottom: var(--taskbar-height);
     --accent: #0078d7;
     --on-accent: #fff;
     --panel: rgba(31, 31, 31, 0.96);
@@ -12,6 +13,10 @@
     --panel-text: #fff;
     --panel-muted: #a8a8a8;
     --panel-line: rgba(255, 255, 255, 0.18);
+}
+
+[data-auto-hide='true'] {
+    --work-bottom: 0px;
 }
 
 [data-theme='light'] {

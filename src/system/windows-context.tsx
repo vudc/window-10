@@ -25,6 +25,7 @@ import {
     WindowsState
 } from '../lib/window-manager'
 import { appById } from './apps'
+import { useSettings } from './settings-context'
 import { useShell } from './shell-context'
 
 type CloseGuard = () => Promise<boolean>
@@ -41,7 +42,10 @@ interface WindowsApi {
 const TASKBAR_HEIGHT = 40
 const CLOSE_ANIMATION_MS = 130
 
-const readArea = (): Size => ({ width: window.innerWidth, height: window.innerHeight - TASKBAR_HEIGHT })
+const readArea = (taskbarHidden: boolean): Size => ({
+    width: window.innerWidth,
+    height: window.innerHeight - (taskbarHidden ? 0 : TASKBAR_HEIGHT)
+})
 
 const WindowsStateContext = createContext<WindowsState>(null)
 const WindowsApiContext = createContext<WindowsApi>(null)
@@ -59,8 +63,9 @@ const restoreSession = (empty: WindowsState) => {
 
 export const WindowsProvider = ({ children }: { children: ReactNode }) => {
     const { closeFlyout } = useShell()
+    const { autoHideTaskbar } = useSettings().settings
     const [state, dispatch] = useReducer(windowsReducer, initialWindows, restoreSession)
-    const [areaSize, setAreaSize] = useState(readArea)
+    const [areaSize, setAreaSize] = useState(() => readArea(autoHideTaskbar))
     const area = useRef(areaSize)
     const latest = useRef(state)
     const sequence = useRef(state.windows.length)
@@ -86,12 +91,13 @@ export const WindowsProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         const onResize = () => {
-            area.current = readArea()
+            area.current = readArea(autoHideTaskbar)
             setAreaSize(area.current)
         }
+        onResize()
         window.addEventListener('resize', onResize)
         return () => window.removeEventListener('resize', onResize)
-    }, [])
+    }, [autoHideTaskbar])
 
     const launch = useCallback(
         (appId: string, payload?: WindowPayload) => {

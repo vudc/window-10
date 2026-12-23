@@ -1,5 +1,5 @@
 import cn from 'classnames'
-import { Fragment } from 'react'
+import { FormEvent, Fragment, useState } from 'react'
 import { NETWORKS } from '../../components/flyouts/network'
 import Slider from '../../components/slider'
 import { useWallpaper } from '../../components/use-wallpaper'
@@ -290,6 +290,11 @@ const TaskbarPage = () => {
     return (
         <>
             <Toggle label="Show seconds in the clock" on={settings.showSeconds} onChange={(showSeconds) => change({ showSeconds })} />
+            <Toggle
+                label="Automatically hide the taskbar"
+                on={settings.autoHideTaskbar}
+                onChange={(autoHideTaskbar) => change({ autoHideTaskbar })}
+            />
             <h3>Pinned apps</h3>
             <p>
                 {settings.pinned
@@ -301,6 +306,96 @@ const TaskbarPage = () => {
             <button className={styles.button} onClick={() => change({ pinned: defaultSettings.pinned, tiles: defaultSettings.tiles })}>
                 Restore default pins
             </button>
+        </>
+    )
+}
+
+const SAVER_CHOICES = [0, 1, 3, 5, 10, 30]
+
+const LockScreenPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <h3>Background</h3>
+            <div className={cn(styles.swatches, styles.pictures)}>
+                {WALLPAPERS.map((picture, index) => (
+                    <button
+                        key={picture}
+                        aria-label={`Lock screen picture ${index + 1}`}
+                        aria-pressed={settings.lockWallpaper === picture}
+                        style={{ backgroundImage: `url("${asset(picture)}")` }}
+                        onClick={() => change({ lockWallpaper: picture })}
+                    />
+                ))}
+            </div>
+            <button className={styles.button} disabled={!settings.lockWallpaper} onClick={() => change({ lockWallpaper: '' })}>
+                Use my desktop background
+            </button>
+            <h3>Screen saver</h3>
+            <Choice
+                label="Show stars when I am away for"
+                value={String(settings.screenSaverMinutes)}
+                options={SAVER_CHOICES.map((minutes) => ({
+                    value: String(minutes),
+                    label: minutes ? `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}` : 'Never'
+                }))}
+                onChange={(minutes) => change({ screenSaverMinutes: Number(minutes) })}
+            />
+        </>
+    )
+}
+
+const AccountPage = () => {
+    const { settings, change } = useSettings()
+    const [name, setName] = useState(settings.userName)
+    const save = (event: FormEvent) => {
+        event.preventDefault()
+        change({ userName: name.trim() || defaultSettings.userName })
+    }
+    return (
+        <form onSubmit={save}>
+            <label className={styles.field}>
+                Your name
+                <input maxLength={40} value={name} onChange={(event) => setName(event.target.value)} />
+            </label>
+            <button className={styles.button} disabled={name.trim() === settings.userName}>
+                Save
+            </button>
+            <p>Shown on the sign-in screen and in Start. It stays in this browser.</p>
+        </form>
+    )
+}
+
+const TELEX_KEYS = [
+    ['aa, ee, oo, dd', 'â, ê, ô, đ'],
+    ['aw, ow, uw', 'ă, ơ, ư'],
+    ['s, f, r, x, j', 'á, à, ả, ã, ạ'],
+    ['z', 'Remove the tone'],
+    ['Same key again', 'Undo the mark']
+]
+
+const LanguagePage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <Choice<Settings['language']>
+                label="Keyboard"
+                value={settings.language}
+                options={[
+                    { value: 'ENG', label: 'English (United States)' },
+                    { value: 'VIE', label: 'Vietnamese Telex' }
+                ]}
+                onChange={(language) => change({ language })}
+            />
+            <p>With Vietnamese Telex, type &quot;tieengs Vieetj&quot; to get &quot;tiếng Việt&quot; in any text box here.</p>
+            <dl className={styles.facts}>
+                {TELEX_KEYS.map(([keys, result]) => (
+                    <Fragment key={keys}>
+                        <dt>{keys}</dt>
+                        <dd>{result}</dd>
+                    </Fragment>
+                ))}
+            </dl>
         </>
     )
 }
@@ -359,6 +454,9 @@ export const PAGES: Record<string, () => JSX.Element> = {
     background: BackgroundPage,
     colors: ColorsPage,
     taskbar: TaskbarPage,
+    'lock-screen': LockScreenPage,
+    account: AccountPage,
+    language: LanguagePage,
     network: NetworkPage,
     time: TimePage
 }

@@ -89,6 +89,14 @@
     }
 }
 
+.field input:not([type]) {
+    height: 32px;
+    padding: 0 10px;
+    color: var(--text);
+    background: var(--bg);
+    border: 2px solid #999;
+}
+
 .field {
     display: flex;
     flex-direction: column;
@@ -212,8 +220,12 @@
     background: var(--bg-control);
     border: 2px solid transparent;
 
-    &:hover {
+    &:hover:not(:disabled) {
         border-color: #999;
+    }
+
+    &:disabled {
+        opacity: 0.45;
     }
 }
 

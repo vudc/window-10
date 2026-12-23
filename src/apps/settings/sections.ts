@@ -14,7 +14,10 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     { id: 'about', title: 'About', group: 'System', icon: 'info' },
     { id: 'background', title: 'Background', group: 'Personalization', icon: 'picture' },
     { id: 'colors', title: 'Colors', group: 'Personalization', icon: 'brush' },
+    { id: 'lock-screen', title: 'Lock screen', group: 'Personalization', icon: 'lock' },
     { id: 'taskbar', title: 'Taskbar', group: 'Personalization', icon: 'taskView' },
+    { id: 'account', title: 'Your info', group: 'Accounts', icon: 'user' },
     { id: 'network', title: 'Wi-Fi & airplane mode', group: 'Network & Internet', icon: 'wifi' },
-    { id: 'time', title: 'Date & time', group: 'Time & Language', icon: 'clock' }
+    { id: 'time', title: 'Date & time', group: 'Time & Language', icon: 'clock' },
+    { id: 'language', title: 'Language', group: 'Time & Language', icon: 'globe' }
 ]

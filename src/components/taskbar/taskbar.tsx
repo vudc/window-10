@@ -22,7 +22,7 @@ import styles from './taskbar.module.scss'
 const WINDOWS_LOGO = 'M0 2.2 6.5 1.3v6.2H0zM7.3 1.2 16 0v7.5H7.3zM0 8.3h6.5v6.3L0 13.7zM7.3 8.3H16V16l-8.7-1.2z'
 
 const Taskbar = () => {
-    const { flyout, toggleFlyout, closeFlyout, notifications, openMenu } = useShell()
+    const { flyout, toggleFlyout, closeFlyout, notifications, menu, openMenu } = useShell()
     const { settings } = useSettings()
     const { dispatch, launch } = useWindowsApi()
     const { charging, level } = useBattery()
@@ -110,7 +110,12 @@ const Taskbar = () => {
             {flyout === 'calendar' && <Calendar />}
             {flyout === 'action-center' && <ActionCenter />}
 
-            <div className={styles.taskbar} role="toolbar" aria-label="Taskbar" onContextMenu={openTaskbarMenu}>
+            <div
+                className={cn(styles.taskbar, { [styles.held]: flyout || menu })}
+                role="toolbar"
+                aria-label="Taskbar"
+                onContextMenu={openTaskbarMenu}
+            >
                 <button
                     {...toggle('start', 'Start')}
                     onContextMenu={openQuickLinks}

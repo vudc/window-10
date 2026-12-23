@@ -31,6 +31,10 @@ export interface Settings {
     snapWindows: boolean
     snapAssist: boolean
     showSeconds: boolean
+    autoHideTaskbar: boolean
+    screenSaverMinutes: number
+    userName: string
+    lockWallpaper: string
     iconSize: IconSize
     showIcons: boolean
     iconPositions: Record<string, GridPosition>
@@ -89,6 +93,10 @@ export const defaultSettings: Settings = {
     snapWindows: true,
     snapAssist: true,
     showSeconds: false,
+    autoHideTaskbar: false,
+    screenSaverMinutes: 0,
+    userName: 'Guest',
+    lockWallpaper: '',
     iconSize: 'medium',
     showIcons: true,
     iconPositions: {},

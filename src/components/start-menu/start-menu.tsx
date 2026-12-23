@@ -71,7 +71,7 @@ const StartMenu = ({ onType }: { onType: (text: string) => void }) => {
     const openUserMenu = (event: MouseEvent<HTMLElement>) => {
         const bounds = event.currentTarget.getBoundingClientRect()
         const items = [
-            { label: 'Change account settings', onSelect: () => launch('settings', { section: 'about' }) },
+            { label: 'Change account settings', onSelect: () => launch('settings', { section: 'account' }) },
             { label: 'Lock', onSelect: power.lock },
             { label: 'Sign out', onSelect: power.signOut }
         ]
@@ -92,7 +92,7 @@ const StartMenu = ({ onType }: { onType: (text: string) => void }) => {
                 <button aria-label="Start" title="Start">
                     <Glyph name="menu" />
                 </button>
-                <button aria-label="Guest" title="Guest" onClick={openUserMenu}>
+                <button aria-label={settings.userName} title={settings.userName} onClick={openUserMenu}>
                     <Glyph name="user" />
                 </button>
                 <button aria-label="Documents" title="Documents" onClick={() => launch('explorer', { folderId: DOCUMENTS })}>

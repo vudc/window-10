@@ -18,6 +18,20 @@
     background: var(--accent);
 }
 
+[data-auto-hide='true'] .taskbar {
+    transition: transform 0.2s ease-out 0.25s;
+
+    &:not(:hover, :focus-within, .held) {
+        transform: translateY(calc(100% - 3px));
+    }
+
+    &:hover,
+    &:focus-within,
+    &.held {
+        transition-delay: 0s;
+    }
+}
+
 .button {
     position: relative;
     display: grid;

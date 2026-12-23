@@ -665,6 +665,68 @@ export const scenarios = [
         }
     ],
     [
+        'vietnamese typing',
+        async ({ page, assert, win, start, shot }) => {
+            await page.getByRole('button', { name: 'Input language' }).click()
+            await page.getByRole('button', { name: /VIE/ }).last().click()
+            await start('Notepad')
+            await page.keyboard.type('Tieengs Vieetj raats ddepj, nguwowif')
+            const text = win('notepad').locator('textarea')
+            assert.equal(await text.inputValue(), 'Tiếng Việt rất đẹp, người')
+            await page.keyboard.press('Control+s')
+            await page.getByLabel('File name').fill('')
+            await page.keyboard.type('Thuw')
+            assert.equal(await page.getByLabel('File name').inputValue(), 'Thư')
+            await page.keyboard.press('Escape')
+            await start('WordPad')
+            await page.keyboard.type('Xin chaof cacs banj')
+            assert.equal(await win('wordpad').getByRole('textbox', { name: 'Document' }).innerText(), 'Xin chào các bạn')
+            await shot('vietnamese')
+        }
+    ],
+    [
+        'account, auto-hide and screen saver',
+        async ({ page, assert, win, start, shot }) => {
+            await page.clock.install({ time: new Date(2026, 5, 1, 9, 0, 0) })
+            await page.reload()
+            await page.clock.runFor(500)
+            await page.getByRole('button', { name: 'Settings', exact: true }).click()
+            await page.clock.runFor(600)
+            const settings = win('settings')
+            await settings.getByRole('button', { name: 'Your info' }).click()
+            await settings.getByLabel('Your name').fill('Vu')
+            await settings.getByRole('button', { name: 'Save' }).click()
+            await settings.getByRole('button', { name: 'Taskbar', exact: true }).click()
+            await settings.getByRole('switch', { name: /hide the taskbar/ }).click()
+            await page.mouse.move(700, 300)
+            await page.waitForTimeout(700)
+            const top = async () => (await page.getByRole('toolbar', { name: 'Taskbar' }).boundingBox()).y
+            assert.ok((await top()) > 760, 'taskbar hidden')
+            await page.mouse.move(700, 767)
+            await page.waitForTimeout(500)
+            assert.ok((await top()) < 730, 'taskbar shown')
+            await settings.locator('[data-title-bar]').dblclick()
+            await page.waitForTimeout(400)
+            assert.equal((await settings.boundingBox()).height, 768)
+            await settings.getByRole('button', { name: 'Lock screen' }).click()
+            await settings.getByLabel('Lock screen picture 3').click()
+            await settings.getByLabel(/Show stars/).selectOption('1')
+            await page.clock.runFor(62000)
+            await page.locator('[data-screen-saver]').waitFor()
+            await shot('saver')
+            await page.keyboard.press('a')
+            await page.locator('[data-screen-saver]').waitFor({ state: 'detached' })
+            await page.mouse.move(700, 767)
+            await page.waitForTimeout(400)
+            await page.getByRole('button', { name: 'Start', exact: true }).click()
+            await page.getByRole('button', { name: 'Vu', exact: true }).click()
+            await page.getByRole('menuitem', { name: 'Lock' }).click()
+            await page.getByRole('button', { name: 'Unlock' }).click()
+            await page.getByRole('heading', { name: 'Vu' }).waitFor()
+            await shot('account')
+        }
+    ],
+    [
         'mobile',
         async ({ page, assert, win, shot }) => {
             await page.waitForTimeout(500)

@@ -5,6 +5,7 @@ import { FilesProvider } from '../system/files-context'
 import { SettingsProvider, useSettings } from '../system/settings-context'
 import { Phase, ShellProvider, useShell } from '../system/shell-context'
 import { useAlarmService } from '../system/use-alarm-service'
+import { useTelex } from '../system/use-telex'
 import { WindowsProvider } from '../system/windows-context'
 import ContextMenu from './context-menu/context-menu'
 import Desktop from './desktop/desktop'
@@ -14,6 +15,7 @@ import BootScreen from './lock-screen/boot-screen'
 import LockScreen from './lock-screen/lock-screen'
 import lockStyles from './lock-screen/lock-screen.module.scss'
 import Taskbar from './taskbar/taskbar'
+import ScreenSaver from './screen-saver/screen-saver'
 import Switcher from './switcher/switcher'
 import Toasts from './toasts/toasts'
 import { useWallpaper } from './use-wallpaper'
@@ -47,20 +49,22 @@ const Overlay = () => {
 }
 
 const Screen = () => {
-    const { phase, setPhase, notify } = useShell()
+    const { phase, setPhase, notify, dialogs } = useShell()
     const { settings } = useSettings()
     const wallpaper = useWallpaper()
     usePhaseTimer()
     useAlarmService()
+    useTelex()
 
     useEffect(() => {
         const root = document.documentElement
         root.dataset.theme = settings.theme
         root.dataset.transparency = String(settings.transparency)
         root.dataset.accentTaskbar = String(settings.accentTaskbar)
+        root.dataset.autoHide = String(settings.autoHideTaskbar)
         root.style.setProperty('--accent', settings.accent)
         root.style.setProperty('--on-accent', readableOn(settings.accent))
-    }, [settings.theme, settings.transparency, settings.accentTaskbar, settings.accent])
+    }, [settings.theme, settings.transparency, settings.accentTaskbar, settings.autoHideTaskbar, settings.accent])
 
     useEffect(() => {
         if (phase !== 'desktop' || load('welcomed')) return
@@ -96,6 +100,7 @@ const Screen = () => {
             {phase === 'lock' && <LockScreen />}
             <Dialog />
             <ContextMenu />
+            <ScreenSaver paused={dialogs.length > 0} />
             <Overlay />
         </>
     )

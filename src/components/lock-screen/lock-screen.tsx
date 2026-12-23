@@ -6,6 +6,7 @@ import { useShell } from '../../system/shell-context'
 import { useNow } from '../../system/use-now'
 import Glyph from '../glyph'
 import { useWallpaper } from '../use-wallpaper'
+import { wallpaperStyle } from '../wallpaper'
 import styles from './lock-screen.module.scss'
 import Spinner from './spinner'
 
@@ -14,7 +15,10 @@ const WELCOME_MS = 700
 const LockScreen = () => {
     const { setPhase } = useShell()
     const { settings } = useSettings()
-    const wallpaper = useWallpaper()
+    const desktopWallpaper = useWallpaper()
+    const wallpaper = settings.lockWallpaper
+        ? wallpaperStyle({ wallpaper: settings.lockWallpaper, wallpaperFit: 'cover' })
+        : desktopWallpaper
     const now = useNow()
     const [lifted, setLifted] = useState(false)
     const [entering, setEntering] = useState(false)
@@ -43,7 +47,7 @@ const LockScreen = () => {
                     <span className={styles.avatar}>
                         <Glyph name="user" size={100} />
                     </span>
-                    <h1>Guest</h1>
+                    <h1>{settings.userName}</h1>
                     <div className={styles.message}>
                         {entering ? (
                             <>

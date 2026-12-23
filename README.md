@@ -14,7 +14,8 @@ I've always been interested in working with CSS.
 -   **Desktop**: movable icons, multi-select, right-click menus, wallpapers, and sorting.
 -   **Files**: a virtual file system saved in your browser. Create, rename, copy, move, search, recycle, and restore. Drop real files from your computer onto the desktop, and download files back.
 -   **Taskbar and Start**: pinned apps, window previews, live tiles, search, calendar, network, volume, battery, and the action center.
--   **Session**: boot, lock screen, sleep, restart, and shut down.
+-   **Session**: boot, lock screen, screen saver, sleep, restart, and shut down.
+-   **Vietnamese typing**: switch the taskbar language to VIE and type Telex in any text box.
 -   **Settings**: dark mode, accent colors, wallpaper, night light, brightness, sound, notifications, and more.
 
 **Apps**: File Explorer, Edge, Notepad, WordPad, Paint, Photos, Media Player, Calculator, Calendar, Alarms & Clock, Sticky Notes, Command Prompt, Task Manager, Settings, Solitaire, and Minesweeper.
