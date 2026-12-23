@@ -25,9 +25,31 @@ const DRAWINGS: Record<string, ReactNode> = {
             <rect x="12" y="7" width="24" height="9" fill="#d7ecfb" />
             {[0, 1, 2].flatMap((row) =>
                 [0, 1, 2].map((column) => (
-                    <rect key={`${row}${column}`} x={12 + column * 8.5} y={20 + row * 7.5} width="7" height="6" fill={column === 2 ? '#2196f3' : '#fff'} />
+                    <rect
+                        key={`${row}${column}`}
+                        x={12 + column * 8.5}
+                        y={20 + row * 7.5}
+                        width="7"
+                        height="6"
+                        fill={column === 2 ? '#2196f3' : '#fff'}
+                    />
                 ))
             )}
+        </>
+    ),
+    calendar: (
+        <>
+            <rect x="5" y="8" width="38" height="35" fill="#fff" stroke="#2b7cd3" strokeWidth="2" />
+            <rect x="5" y="8" width="38" height="10" fill="#2b7cd3" />
+            <path d="M14 4v8M34 4v8" stroke="#22262b" strokeWidth="3" />
+            <path d="M12 25h6M21 25h6M30 25h6M12 34h6M21 34h6" stroke="#2b7cd3" strokeWidth="5" />
+        </>
+    ),
+    wordpad: (
+        <>
+            <rect x="8" y="4" width="30" height="40" fill="#fff" stroke="#2b579a" strokeWidth="2" />
+            <path d="M13 12h20M13 19h20M13 26h20M13 33h12" stroke="#2b579a" strokeWidth="2.5" />
+            <path d="M44 16L30 36l-6 4 1-7 14-20z" fill="#ffb900" stroke="#8a6d00" />
         </>
     ),
     clock: (
@@ -78,7 +100,9 @@ const DRAWINGS: Record<string, ReactNode> = {
             <path d="M19 14l17 10-17 10z" fill="#fff" />
         </>
     ),
-    'audio-file': page(<path d="M20 34V20l11-3v14M20 34a3.5 3.5 0 1 1-1-3M31 31a3.5 3.5 0 1 1-1-3" fill="none" stroke="#e64a19" strokeWidth="2.5" />),
+    'audio-file': page(
+        <path d="M20 34V20l11-3v14M20 34a3.5 3.5 0 1 1-1-3M31 31a3.5 3.5 0 1 1-1-3" fill="none" stroke="#e64a19" strokeWidth="2.5" />
+    ),
     'video-file': page(<path d="M14 19h20v15H14zM21 22.5v8l7-4z" fill="none" stroke="#7b1fa2" strokeWidth="2.5" />),
     minesweeper: (
         <>
@@ -100,7 +124,11 @@ const DRAWINGS: Record<string, ReactNode> = {
     ),
     paint: (
         <>
-            <path d="M23 6C11 6 3 14 3 24s8 18 18 18c5 0 4-4 3-6-2-4 1-7 5-7h8c5 0 8-3 8-7C45 12 35 6 23 6z" fill="#f3e4c8" stroke="#c9ae7c" />
+            <path
+                d="M23 6C11 6 3 14 3 24s8 18 18 18c5 0 4-4 3-6-2-4 1-7 5-7h8c5 0 8-3 8-7C45 12 35 6 23 6z"
+                fill="#f3e4c8"
+                stroke="#c9ae7c"
+            />
             <circle cx="14" cy="20" r="3.5" fill="#e53935" />
             <circle cx="23" cy="14" r="3.5" fill="#fdd835" />
             <circle cx="33" cy="17" r="3.5" fill="#43a047" />
@@ -199,12 +227,19 @@ export const NodeIcon = ({ node, size = 32 }: { node: FsNode; size?: number }) =
     }
     if (isImage(node) && size > 24) {
         return (
-            <span style={{ width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <span
+                style={{ width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+            >
                 <img
                     src={asset(node.content)}
                     alt=""
                     draggable={false}
-                    style={{ maxWidth: '100%', maxHeight: '100%', border: '1px solid rgba(255,255,255,.8)', boxShadow: '0 0 2px rgba(0,0,0,.5)' }}
+                    style={{
+                        maxWidth: '100%',
+                        maxHeight: '100%',
+                        border: '1px solid rgba(255,255,255,.8)',
+                        boxShadow: '0 0 2px rgba(0,0,0,.5)'
+                    }}
                 />
             </span>
         )

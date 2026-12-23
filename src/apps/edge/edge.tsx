@@ -40,7 +40,9 @@ const Edge = ({ windowId, payload }: AppProps) => {
     const { requestClose } = useWindowsApi()
     const sequence = useRef(1)
     const addressBar = useRef<HTMLInputElement>(null)
-    const firstPage: Page = payload.nodeId ? { url: fs[payload.nodeId]?.name ?? '', fileId: payload.nodeId } : { url: toUrl(payload.url ?? '') }
+    const firstPage: Page = payload.nodeId
+        ? { url: fs[payload.nodeId]?.name ?? '', fileId: payload.nodeId }
+        : { url: toUrl(payload.url ?? '') }
     const [tabs, setTabs] = useState<BrowserTab[]>([{ id: 1, stack: [firstPage], index: 0, reloads: 0 }])
     const [currentId, setCurrentId] = useState(1)
 
@@ -82,7 +84,15 @@ const Edge = ({ windowId, payload }: AppProps) => {
         const { url, fileId } = item.stack[item.index]
         const frame = { key: `${item.index}-${item.reloads}`, title: titleOf(item) }
         if (fileId) return <iframe {...frame} sandbox="allow-scripts" srcDoc={fs[fileId]?.content ?? ''} />
-        if (url) return <iframe {...frame} src={url} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="no-referrer" />
+        if (url)
+            return (
+                <iframe
+                    {...frame}
+                    src={url}
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    referrerPolicy="no-referrer"
+                />
+            )
         return (
             <div className={styles.start} style={{ backgroundImage: `url("${asset('/assets/images/lake.svg')}")` }}>
                 <h1>Where to next?</h1>
@@ -128,7 +138,12 @@ const Edge = ({ windowId, payload }: AppProps) => {
                 <button aria-label="Refresh" onClick={() => updateTab(({ reloads }) => ({ reloads: reloads + 1 }))}>
                     <Glyph name="refresh" />
                 </button>
-                <button aria-label="Home" onClick={() => page.url && updateTab(({ stack, index }) => ({ stack: [...stack.slice(0, index + 1), START], index: index + 1 }))}>
+                <button
+                    aria-label="Home"
+                    onClick={() =>
+                        page.url && updateTab(({ stack, index }) => ({ stack: [...stack.slice(0, index + 1), START], index: index + 1 }))
+                    }
+                >
                     <Glyph name="home" />
                 </button>
                 <form onSubmit={(event) => visit(readQuery(event))}>

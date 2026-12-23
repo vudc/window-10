@@ -1,6 +1,28 @@
-import { createContext, MutableRefObject, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import {
+    createContext,
+    MutableRefObject,
+    ReactNode,
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useReducer,
+    useRef,
+    useState
+} from 'react'
 import { load, save } from '../lib/storage'
-import { initialWindows, SavedSession, saveSession, Size, WindowAction, WindowPayload, windowsOn, windowsReducer, WindowsState } from '../lib/window-manager'
+import {
+    initialWindows,
+    SavedSession,
+    saveSession,
+    Size,
+    WindowAction,
+    WindowPayload,
+    windowsOn,
+    windowsReducer,
+    WindowsState
+} from '../lib/window-manager'
 import { appById } from './apps'
 import { useShell } from './shell-context'
 

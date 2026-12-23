@@ -201,7 +201,11 @@ const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
                         <Glyph name="minimize" size={14} />
                     </button>
                     {resizable && (
-                        <button className={styles.control} aria-label={mode === 'maximized' ? 'Restore' : 'Maximize'} onClick={toggleMaximize}>
+                        <button
+                            className={styles.control}
+                            aria-label={mode === 'maximized' ? 'Restore' : 'Maximize'}
+                            onClick={toggleMaximize}
+                        >
                             <Glyph name={mode === 'maximized' ? 'restore' : 'maximize'} size={14} />
                         </button>
                     )}

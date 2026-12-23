@@ -1,6 +1,20 @@
 import cn from 'classnames'
 import { KeyboardEvent, PointerEvent, useEffect, useRef, useState } from 'react'
-import { autoMove, canFinish, Card, deal, draw, finishStep, isRed, isWon, move, Pile, RANKS, Solitaire as Game, SUITS } from '../../lib/solitaire'
+import {
+    autoMove,
+    canFinish,
+    Card,
+    deal,
+    draw,
+    finishStep,
+    isRed,
+    isWon,
+    move,
+    Pile,
+    RANKS,
+    Solitaire as Game,
+    SUITS
+} from '../../lib/solitaire'
 import { AppProps } from '../../system/apps'
 import { useShell } from '../../system/shell-context'
 import { useWindowsApi } from '../../system/windows-context'

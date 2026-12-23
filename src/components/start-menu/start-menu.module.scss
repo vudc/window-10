@@ -126,6 +126,31 @@
     }
 }
 
+.date {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 0 12px;
+    text-align: left;
+
+    strong {
+        font-size: 40px;
+        font-weight: 300;
+    }
+
+    div {
+        min-width: 0;
+    }
+
+    small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
 .wide {
     grid-column: span 2;
 }

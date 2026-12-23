@@ -143,7 +143,24 @@ export const ShellProvider = ({ children }: { children: ReactNode }) => {
             ask,
             answer
         }),
-        [phase, flyout, menu, notifications, toasts, dialogs, toggleFlyout, closeFlyout, openMenu, closeMenu, notify, dismissToast, dismissNotification, clearNotifications, ask, answer]
+        [
+            phase,
+            flyout,
+            menu,
+            notifications,
+            toasts,
+            dialogs,
+            toggleFlyout,
+            closeFlyout,
+            openMenu,
+            closeMenu,
+            notify,
+            dismissToast,
+            dismissNotification,
+            clearNotifications,
+            ask,
+            answer
+        ]
     )
     return <ShellContext.Provider value={api}>{children}</ShellContext.Provider>
 }

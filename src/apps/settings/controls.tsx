@@ -11,7 +11,14 @@ interface ToggleProps {
 export const Toggle = ({ label, on, disabled, onChange }: ToggleProps) => (
     <div className={styles.field}>
         <span>{label}</span>
-        <button role="switch" aria-label={label} aria-checked={on} disabled={disabled} className={styles.switch} onClick={() => onChange(!on)}>
+        <button
+            role="switch"
+            aria-label={label}
+            aria-checked={on}
+            disabled={disabled}
+            className={styles.switch}
+            onClick={() => onChange(!on)}
+        >
             <i />
             {on ? 'On' : 'Off'}
         </button>

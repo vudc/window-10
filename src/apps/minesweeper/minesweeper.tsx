@@ -108,7 +108,9 @@ const Minesweeper = ({ windowId }: AppProps) => {
                             <button
                                 key={index}
                                 data-cell={index}
-                                aria-label={`Row ${Math.floor(index / level.columns) + 1}, column ${(index % level.columns) + 1}${cell.flag ? ', flagged' : cell.open ? `, ${cell.adjacent}` : ''}`}
+                                aria-label={`Row ${Math.floor(index / level.columns) + 1}, column ${(index % level.columns) + 1}${
+                                    cell.flag ? ', flagged' : cell.open ? `, ${cell.adjacent}` : ''
+                                }`}
                                 className={cn(styles.cell, { [styles.open]: cell.open, [styles.exploded]: game.explodedAt === index })}
                                 style={{ color: NUMBER_COLORS[cell.adjacent] }}
                                 onClick={() => setGame(reveal(game, index))}

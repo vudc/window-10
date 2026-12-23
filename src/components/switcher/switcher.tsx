@@ -73,7 +73,12 @@ const Switcher = () => {
                 const item = windows.find((w) => w.id === id)
                 if (!item) return null
                 return (
-                    <div key={id} role="option" aria-selected={index === choice.index} className={cn(styles.choice, { [styles.current]: index === choice.index })}>
+                    <div
+                        key={id}
+                        role="option"
+                        aria-selected={index === choice.index}
+                        className={cn(styles.choice, { [styles.current]: index === choice.index })}
+                    >
                         <span>{item.title}</span>
                         <AppIcon name={item.appId} size={64} />
                     </div>

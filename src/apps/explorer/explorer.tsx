@@ -105,7 +105,8 @@ const Explorer = ({ windowId, payload }: AppProps) => {
     const submitPath = (path: string) => {
         setEditingPath(false)
         const target = resolvePath(fs, path, folderId)
-        if (!target) ask({ title: 'File Explorer', message: `Windows can't find '${path}'. Check the spelling and try again.`, tone: 'error' })
+        if (!target)
+            ask({ title: 'File Explorer', message: `Windows can't find '${path}'. Check the spelling and try again.`, tone: 'error' })
         else if (target.type === 'folder') navigate(target.id)
         else actions.open(target)
     }
@@ -143,7 +144,10 @@ const Explorer = ({ windowId, payload }: AppProps) => {
                     { label: 'Details', checked: view === 'details', onSelect: () => setView('details') }
                 ]
             },
-            { label: 'Sort by', items: COLUMNS.map(({ key, label }) => ({ label, checked: sort.key === key, onSelect: () => setSortKey(key) })) },
+            {
+                label: 'Sort by',
+                items: COLUMNS.map(({ key, label }) => ({ label, checked: sort.key === key, onSelect: () => setSortKey(key) }))
+            },
             { separator: true },
             ...(inRecycleBin
                 ? [{ label: 'Empty Recycle Bin', disabled: !items.length, onSelect: actions.emptyBin }]
@@ -235,7 +239,12 @@ const Explorer = ({ windowId, payload }: AppProps) => {
                   { icon: 'cut', label: 'Cut', disabled: !editable.length, run: () => setClipboard({ mode: 'cut', ids: editable }) },
                   { icon: 'paste', label: 'Paste', disabled: !clipboard || !writable, run: () => actions.paste(folderId) },
                   { icon: 'trash', label: 'Delete', disabled: !editable.length, run: () => actions.remove(editable) },
-                  { icon: 'brush', label: 'Rename', disabled: editable.length !== 1, run: () => setRenaming({ id: editable[0], surface: windowId }) },
+                  {
+                      icon: 'brush',
+                      label: 'Rename',
+                      disabled: editable.length !== 1,
+                      run: () => setRenaming({ id: editable[0], surface: windowId })
+                  },
                   { icon: 'folder', label: 'New folder', disabled: !writable, run: () => actions.create(folderId, 'folder', 'New folder') },
                   { icon: 'download', label: 'Import', disabled: !writable, run: () => actions.chooseImports(folderId) },
                   { icon: 'info', label: 'Properties', run: () => actions.showProperties(fs[selected[0]] ?? folder) }
@@ -275,7 +284,11 @@ const Explorer = ({ windowId, payload }: AppProps) => {
                 <button aria-label="Up" disabled={!folder.parentId} onClick={() => navigate(folder.parentId)}>
                     <Glyph name="up" />
                 </button>
-                <div className={styles.address} data-address onClick={(event) => event.target === event.currentTarget && setEditingPath(true)}>
+                <div
+                    className={styles.address}
+                    data-address
+                    onClick={(event) => event.target === event.currentTarget && setEditingPath(true)}
+                >
                     {editingPath ? (
                         <input
                             autoFocus

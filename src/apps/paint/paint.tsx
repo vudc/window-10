@@ -1,15 +1,16 @@
 import { KeyboardEvent, PointerEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import Glyph from '../../components/glyph'
 import { asset } from '../../lib/asset'
-import { createNode, FsNode, isImage, newId, PICTURES, writeFile } from '../../lib/file-system'
+import { FsNode, isImage, PICTURES } from '../../lib/file-system'
 import { floodFill } from '../../lib/flood-fill'
 import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
-import { useCloseGuard, useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import FileDialog from '../shared/file-dialog'
 import MenuBar from '../shared/menu-bar'
+import { useDocumentFile } from '../shared/use-document-file'
 import styles from './paint.module.scss'
 
 type Tool = 'pencil' | 'brush' | 'eraser' | 'fill' | 'picker' | 'line' | 'rectangle' | 'ellipse' | 'triangle' | 'text'
@@ -45,30 +46,32 @@ const rgbOf = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start
 const isRaster = (node: FsNode) => isImage(node) && node.content.startsWith('data:image/png')
 
 const Paint = ({ windowId, payload }: AppProps) => {
-    const { fs, current, apply } = useFiles()
+    const { current } = useFiles()
     const { ask } = useShell()
     const { requestClose } = useWindowsApi()
-    const { attempt, setWallpaper } = useFileActions()
+    const { setWallpaper } = useFileActions()
     const canvas = useRef<HTMLCanvasElement>(null)
     const stroke = useRef<{ start: Point; last: Point; color: string; before: ImageData } | null>(null)
     const past = useRef<ImageData[]>([])
     const future = useRef<ImageData[]>([])
-    const afterSave = useRef<(saved: boolean) => void>(null)
     const [, refresh] = useState(0)
     const [tool, setTool] = useState<Tool>('brush')
     const [size, setSize] = useState(5)
     const [primary, setPrimary] = useState('#000000')
     const [secondary, setSecondary] = useState('#ffffff')
-    const [fileId, setFileId] = useState<string | null>(null)
     const [suggested, setSuggested] = useState('Untitled.png')
     const [dirty, setDirty] = useState(false)
-    const [dialog, setDialog] = useState<'open' | 'save' | null>(null)
     const [pointer, setPointer] = useState<Point | null>(null)
     const [dimensions, setDimensions] = useState(CANVAS)
 
-    const file = fs[fileId]
+    const { file, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard } = useDocumentFile({
+        windowId,
+        appName: 'Paint',
+        dirty,
+        read: () => canvas.current.toDataURL('image/png'),
+        onSaved: () => setDirty(false)
+    })
     useWindowTitle(windowId, `${dirty ? '*' : ''}${file?.name ?? suggested.replace(/\.png$/, '')} - Paint`)
-    useRestorePayload(windowId, fileId ? { nodeId: fileId } : {})
 
     const context = () => canvas.current.getContext('2d', { willReadFrequently: true })
     const snapshot = () => context().getImageData(0, 0, canvas.current.width, canvas.current.height)
@@ -241,45 +244,6 @@ const Paint = ({ windowId, payload }: AppProps) => {
         stroke.current = null
     }
 
-    const finishSave = (success: boolean) => {
-        afterSave.current?.(success)
-        afterSave.current = null
-    }
-
-    const saveTo = (id: string, write: Parameters<typeof apply>[0]) => {
-        const success = attempt(() => apply(write))
-        if (success) {
-            setFileId(id)
-            setDirty(false)
-        }
-        finishSave(success)
-    }
-
-    const save = () => {
-        if (!current()[fileId]) return setDialog('save')
-        const content = canvas.current.toDataURL('image/png')
-        saveTo(fileId, (next) => writeFile(next, fileId, content))
-    }
-
-    const saveAs = (folderId: string, name: string, existingId: string | null) => {
-        const content = canvas.current.toDataURL('image/png')
-        const id = existingId ?? newId()
-        setDialog(null)
-        saveTo(id, (next) => (existingId ? writeFile(next, id, content) : createNode(next, { id, parentId: folderId, name, type: 'file', content })))
-    }
-
-    const confirmDiscard = async () => {
-        if (!dirty) return true
-        const message = `Do you want to save changes to ${file?.name ?? 'Untitled'}?`
-        const answer = await ask({ title: 'Paint', message, tone: 'question', buttons: ['Save', "Don't save", 'Cancel'] })
-        if (answer !== 'Save') return answer === "Don't save"
-        return new Promise<boolean>((resolve) => {
-            afterSave.current = resolve
-            save()
-        })
-    }
-    useCloseGuard(windowId, dirty ? confirmDiscard : null)
-
     const startNew = async () => {
         if (!(await confirmDiscard())) return
         blank(CANVAS.width, CANVAS.height)
@@ -408,7 +372,11 @@ const Paint = ({ windowId, payload }: AppProps) => {
                 </label>
                 <div className={styles.group}>
                     <span className={styles.current} style={{ background: primary }} title="Color 1 (left button)" />
-                    <span className={styles.current} style={{ background: secondary, width: 28, height: 28 }} title="Color 2 (right button)" />
+                    <span
+                        className={styles.current}
+                        style={{ background: secondary, width: 28, height: 28 }}
+                        title="Color 2 (right button)"
+                    />
                 </div>
                 <div className={styles.group} style={{ border: 0 }}>
                     <div className={styles.palette}>
@@ -458,10 +426,7 @@ const Paint = ({ windowId, payload }: AppProps) => {
                         if (await confirmDiscard()) openNode(node)
                     }}
                     onSave={saveAs}
-                    onCancel={() => {
-                        setDialog(null)
-                        finishSave(false)
-                    }}
+                    onCancel={cancelDialog}
                 />
             )}
         </div>

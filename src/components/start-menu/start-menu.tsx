@@ -2,6 +2,7 @@ import cn from 'classnames'
 import { KeyboardEvent, MouseEvent, useEffect, useRef } from 'react'
 import { asset } from '../../lib/asset'
 import { childrenOf, DOCUMENTS, isImage, PICTURES } from '../../lib/file-system'
+import { eventStore, nextEvent } from '../../lib/events'
 import { APPS, appById } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
@@ -13,6 +14,20 @@ import Glyph from '../glyph'
 import styles from './start-menu.module.scss'
 
 const toggleItem = (list: string[], id: string) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id])
+
+const CalendarTile = () => {
+    const now = new Date()
+    const upcoming = nextEvent(eventStore.use(), now)
+    return (
+        <div className={styles.date}>
+            <strong>{now.getDate()}</strong>
+            <div>
+                {now.toLocaleDateString('en-US', { weekday: 'long' })}
+                <small>{upcoming ? upcoming.title : 'No upcoming events'}</small>
+            </div>
+        </div>
+    )
+}
 
 const StartMenu = ({ onType }: { onType: (text: string) => void }) => {
     const { settings, change } = useSettings()
@@ -120,7 +135,7 @@ const StartMenu = ({ onType }: { onType: (text: string) => void }) => {
                                 onClick={() => launch(appId)}
                                 onContextMenu={(event) => openAppMenu(event, appId)}
                             >
-                                {!live && <AppIcon name={appId} size={40} />}
+                                {appId === 'calendar' ? <CalendarTile /> : !live && <AppIcon name={appId} size={40} />}
                                 <span style={live ? { textShadow: '0 0 4px #000', color: '#fff' } : undefined}>{app.name}</span>
                             </button>
                         )

@@ -64,13 +64,10 @@ const Screen = () => {
 
     useEffect(() => {
         if (phase !== 'desktop' || load('welcomed')) return
-        const timer = setTimeout(
-            () => {
-                save('welcomed', true)
-                notify({ appId: 'settings', title: 'Welcome to Windows 10', body: 'Right-click the desktop to make it yours.' })
-            },
-            1200
-        )
+        const timer = setTimeout(() => {
+            save('welcomed', true)
+            notify({ appId: 'settings', title: 'Welcome to Windows 10', body: 'Right-click the desktop to make it yours.' })
+        }, 1200)
         return () => clearTimeout(timer)
     }, [phase, notify])
 

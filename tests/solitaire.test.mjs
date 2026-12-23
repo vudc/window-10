@@ -11,7 +11,10 @@ const count = (game) => [game.stock, game.waste, ...game.foundations, ...game.ta
 test('dealing uses every card once', () => {
     const game = deal()
     assert.equal(new Set([game.stock, ...game.tableau].flat().map((c) => `${c.suit}-${c.rank}`)).size, 52)
-    assert.deepEqual(game.tableau.map((pile) => pile.length), [1, 2, 3, 4, 5, 6, 7])
+    assert.deepEqual(
+        game.tableau.map((pile) => pile.length),
+        [1, 2, 3, 4, 5, 6, 7]
+    )
     assert.ok(game.tableau.every((pile) => pile.filter((c) => c.up).length === 1 && pile[pile.length - 1].up))
 })
 

@@ -50,7 +50,9 @@ const WorldTab = () => {
             {CITIES.filter((city) => chosen.includes(city.name)).map(({ name, zone }) => (
                 <div key={name} className={styles.alarm}>
                     <div>
-                        <strong>{now.toLocaleTimeString('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle })}</strong>
+                        <strong>
+                            {now.toLocaleTimeString('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle })}
+                        </strong>
                         <small>
                             {name}, {now.toLocaleDateString('en-US', { timeZone: zone, weekday: 'long', month: 'short', day: 'numeric' })}
                         </small>

@@ -2,6 +2,9 @@ import cn from 'classnames'
 import { useState } from 'react'
 import { isSameDay, monthGrid } from '../../lib/calendar'
 import { formatLongDate, formatTime } from '../../lib/clock'
+import { dateKey, eventsOn, eventStore } from '../../lib/events'
+import { formatEventTime } from '../../apps/calendar/format-event-time'
+import { useWindowsApi } from '../../system/windows-context'
 import { useSettings } from '../../system/settings-context'
 import { useNow } from '../../system/use-now'
 import Glyph from '../glyph'
@@ -14,6 +17,9 @@ const Calendar = () => {
     const { settings } = useSettings()
     const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
     const [chosen, setChosen] = useState(now)
+    const events = eventStore.use()
+    const { launch } = useWindowsApi()
+    const agenda = eventsOn(events, chosen)
     const shift = (delta: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1))
 
     return (
@@ -57,8 +63,24 @@ const Calendar = () => {
                         onClick={() => setChosen(date)}
                     >
                         {date.getDate()}
+                        {eventsOn(events, date).length > 0 && <span className={styles.dot} />}
                     </button>
                 ))}
+            </div>
+            <div className={styles.agenda}>
+                {agenda.length === 0 && <p>No events on {formatLongDate(chosen)}</p>}
+                {agenda.map((event) => (
+                    <p key={event.id}>
+                        {formatEventTime(event.time, settings.clock24)}: {event.title}
+                    </p>
+                ))}
+                <button
+                    className={styles.link}
+                    style={{ padding: '6px 0 0' }}
+                    onClick={() => launch('calendar', { date: dateKey(chosen) })}
+                >
+                    Open Calendar
+                </button>
             </div>
         </div>
     )

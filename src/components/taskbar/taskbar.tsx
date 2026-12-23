@@ -111,7 +111,11 @@ const Taskbar = () => {
             {flyout === 'action-center' && <ActionCenter />}
 
             <div className={styles.taskbar} role="toolbar" aria-label="Taskbar" onContextMenu={openTaskbarMenu}>
-                <button {...toggle('start', 'Start')} onContextMenu={openQuickLinks} className={cn(styles.button, styles.start, { [styles.open]: flyout === 'start' })}>
+                <button
+                    {...toggle('start', 'Start')}
+                    onContextMenu={openQuickLinks}
+                    className={cn(styles.button, styles.start, { [styles.open]: flyout === 'start' })}
+                >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d={WINDOWS_LOGO} />
                     </svg>

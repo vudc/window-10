@@ -14,7 +14,12 @@ test('addresses become URLs and everything else becomes a search', () => {
 test('flood fill stays inside its border', () => {
     const rows = ['.....', '.###.', '.#.#.', '.###.', '.....']
     const width = 5
-    const data = new Uint8ClampedArray(rows.join('').split('').flatMap((c) => (c === '#' ? [0, 0, 0, 255] : [255, 255, 255, 255])))
+    const data = new Uint8ClampedArray(
+        rows
+            .join('')
+            .split('')
+            .flatMap((c) => (c === '#' ? [0, 0, 0, 255] : [255, 255, 255, 255]))
+    )
     floodFill({ data, width, height: 5 }, 0, 0, [255, 0, 0])
     const at = (x, y) => Array.from(data.slice((y * width + x) * 4, (y * width + x) * 4 + 3))
     assert.deepEqual(at(4, 4), [255, 0, 0])

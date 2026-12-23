@@ -17,6 +17,7 @@ export interface WindowPayload {
     folderId?: string
     nodeId?: string
     noteId?: string
+    date?: string
     section?: string
     url?: string
 }
@@ -216,7 +217,9 @@ const reduce = (state: WindowsState, action: WindowAction): WindowsState => {
             })
         }
         case 'move-to-desktop':
-            return state.desktops.includes(action.desktopId) ? activateNext(patch(state, action.id, { desktopId: action.desktopId })) : state
+            return state.desktops.includes(action.desktopId)
+                ? activateNext(patch(state, action.id, { desktopId: action.desktopId }))
+                : state
         case 'restore-session': {
             const { desktops, desktopId, windows } = action.session
             const restored = windows.map((w, index) => ({ ...w, id: `w${index + 1}`, closing: false, z: index + 2 }))

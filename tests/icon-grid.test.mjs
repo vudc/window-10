@@ -21,5 +21,8 @@ test('moving onto an occupied cell uses the nearest free one', () => {
 
 test('a group keeps its shape when moved', () => {
     const placed = { a: { column: 0, row: 0 }, b: { column: 0, row: 1 } }
-    assert.deepEqual(moveIcons(placed, ['a', 'b'], 'a', { column: 3, row: 1 }, grid), { a: { column: 3, row: 1 }, b: { column: 3, row: 2 } })
+    assert.deepEqual(moveIcons(placed, ['a', 'b'], 'a', { column: 3, row: 1 }, grid), {
+        a: { column: 3, row: 1 },
+        b: { column: 3, row: 2 }
+    })
 })

@@ -53,7 +53,12 @@ const Network = () => {
             </button>
             <div className={styles.toggles}>
                 <QuickTile icon="wifi" label="Wi-Fi" on={available} onToggle={() => change({ wifi: !available, airplane: false })} />
-                <QuickTile icon="airplane" label="Airplane mode" on={settings.airplane} onToggle={() => change({ airplane: !settings.airplane })} />
+                <QuickTile
+                    icon="airplane"
+                    label="Airplane mode"
+                    on={settings.airplane}
+                    onToggle={() => change({ airplane: !settings.airplane })}
+                />
             </div>
         </div>
     )

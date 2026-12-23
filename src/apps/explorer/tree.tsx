@@ -17,12 +17,24 @@ const Tree = ({ folderId, onNavigate, dropProps }: TreeProps) => {
     const [toggled, setToggled] = useState<Record<string, boolean>>({ [ROOT]: true })
 
     const renderBranch = (id: string, depth: number) => {
-        const folders = id === ROOT ? [...LIBRARIES, DRIVE] : childrenOf(fs, id).filter((node) => node.type === 'folder').map((node) => node.id)
+        const folders =
+            id === ROOT
+                ? [...LIBRARIES, DRIVE]
+                : childrenOf(fs, id)
+                      .filter((node) => node.type === 'folder')
+                      .map((node) => node.id)
         const expandable = folders.length > 0 && id !== RECYCLE
-        const expanded = expandable && (toggled[id] ?? (depth > 0 && id !== folderId && isInside(fs, folderId, id) && !LIBRARIES.some((lib) => isInside(fs, folderId, lib))))
+        const expanded =
+            expandable &&
+            (toggled[id] ??
+                (depth > 0 && id !== folderId && isInside(fs, folderId, id) && !LIBRARIES.some((lib) => isInside(fs, folderId, lib))))
         return (
             <div key={id} role="treeitem" aria-expanded={expandable ? expanded : undefined} aria-selected={folderId === id}>
-                <div className={cn(styles.branch, { [styles.current]: folderId === id })} style={{ paddingLeft: 4 + depth * 12 }} {...dropProps(id)}>
+                <div
+                    className={cn(styles.branch, { [styles.current]: folderId === id })}
+                    style={{ paddingLeft: 4 + depth * 12 }}
+                    {...dropProps(id)}
+                >
                     <button
                         aria-label={`${expanded ? 'Collapse' : 'Expand'} ${fs[id].name}`}
                         tabIndex={-1}

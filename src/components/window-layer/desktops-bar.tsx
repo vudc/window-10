@@ -14,7 +14,10 @@ const DesktopsBar = () => {
         <div className={styles.desktops} onClick={(event) => event.stopPropagation()}>
             {desktops.map((id, index) => (
                 <div key={id} className={cn(styles.desktop, { [styles.current]: id === desktopId })}>
-                    <button aria-current={id === desktopId || undefined} onClick={() => dispatch({ type: 'switch-desktop', desktopId: id })}>
+                    <button
+                        aria-current={id === desktopId || undefined}
+                        onClick={() => dispatch({ type: 'switch-desktop', desktopId: id })}
+                    >
                         Desktop {index + 1}
                         <i style={wallpaper}>
                             {windows

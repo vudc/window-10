@@ -100,7 +100,11 @@ const MenuList = ({ items, x, y, above, flipX, onClose, onBack }: MenuListProps)
                             onClick={() => select(index)}
                         >
                             <span className={styles.icon}>
-                                {item.checked ? <Glyph name="check" size={12} /> : item.icon ? <AppIcon name={item.icon} size={16} /> : null}
+                                {item.checked ? (
+                                    <Glyph name="check" size={12} />
+                                ) : item.icon ? (
+                                    <AppIcon name={item.icon} size={16} />
+                                ) : null}
                             </span>
                             <span className={cn(styles.label, { [styles.bold]: item.bold })}>{item.label}</span>
                             {item.hint && <span className={styles.hint}>{item.hint}</span>}

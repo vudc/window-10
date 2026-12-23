@@ -20,7 +20,12 @@ const ActionCenter = () => {
     const online = wifi && !airplane
 
     const tiles = [
-        { icon: 'wifi', label: online && settings.network ? settings.network : 'Wi-Fi', on: online, onToggle: () => change({ wifi: !online, airplane: false }) },
+        {
+            icon: 'wifi',
+            label: online && settings.network ? settings.network : 'Wi-Fi',
+            on: online,
+            onToggle: () => change({ wifi: !online, airplane: false })
+        },
         { icon: 'bluetooth', label: 'Bluetooth', on: bluetooth && !airplane, onToggle: () => change({ bluetooth: !bluetooth }) },
         { icon: 'moon', label: 'Focus assist', on: focusAssist, onToggle: () => change({ focusAssist: !focusAssist }) },
         { icon: 'settings', label: 'All settings', on: false, onToggle: () => launch('settings') },

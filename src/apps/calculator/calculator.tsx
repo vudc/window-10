@@ -20,7 +20,17 @@ const LABELS: Record<string, string> = {
     CE: 'Clear entry',
     C: 'Clear'
 }
-const KEYBOARD: Record<string, string> = { Enter: '=', '*': '×', '/': '÷', Backspace: '⌫', Escape: 'C', Delete: 'CE', F9: '±', '@': '√', ',': '.' }
+const KEYBOARD: Record<string, string> = {
+    Enter: '=',
+    '*': '×',
+    '/': '÷',
+    Backspace: '⌫',
+    Escape: 'C',
+    Delete: 'CE',
+    F9: '±',
+    '@': '√',
+    ',': '.'
+}
 
 const group = (display: string) => {
     if (!/^-?\d+(\.\d*)?$/.test(display)) return display

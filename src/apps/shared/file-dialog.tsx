@@ -89,7 +89,13 @@ const FileDialog = ({ mode, folderId, accept, fileName = '', extension, onOpen, 
                     ))}
                 </div>
                 <div className={styles.footer}>
-                    <input autoFocus aria-label="File name" placeholder="File name" value={name} onChange={(event) => setName(event.target.value)} />
+                    <input
+                        autoFocus
+                        aria-label="File name"
+                        placeholder="File name"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                    />
                     <button className={styles.button} disabled={!name.trim() || (mode === 'save' && folder === ROOT)}>
                         {label}
                     </button>

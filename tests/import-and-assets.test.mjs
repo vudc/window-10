@@ -18,7 +18,13 @@ test('only bundled files and inline data are loaded as pictures', () => {
 })
 
 test('sizes count decoded bytes and are refreshed on save', () => {
-    let fs = createNode(createFileSystem(0), { id: 'a', parentId: 'pictures', name: 'a.png', type: 'file', content: `data:image/png;base64,${btoa('x'.repeat(300))}` })
+    let fs = createNode(createFileSystem(0), {
+        id: 'a',
+        parentId: 'pictures',
+        name: 'a.png',
+        type: 'file',
+        content: `data:image/png;base64,${btoa('x'.repeat(300))}`
+    })
     assert.equal(sizeOf(fs, 'a'), 300)
     assert.equal(sizeOf(fs, 'pic-windows'), 238488)
     fs = writeFile(fs, 'pic-windows', 'abc')

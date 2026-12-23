@@ -20,7 +20,6 @@ import { useNow } from '../../system/use-now'
 import { Choice, Field, Toggle } from './controls'
 import styles from './settings.module.scss'
 
-
 const DisplayPage = () => {
     const { settings, change } = useSettings()
     return (
@@ -78,11 +77,7 @@ const NotificationsPage = () => {
     const { notify } = useShell()
     return (
         <>
-            <Toggle
-                label="Show notification banners"
-                on={!settings.focusAssist}
-                onChange={(show) => change({ focusAssist: !show })}
-            />
+            <Toggle label="Show notification banners" on={!settings.focusAssist} onChange={(show) => change({ focusAssist: !show })} />
             <p>When banners are off (Focus assist), notifications go straight to the action center.</p>
             <button
                 className={styles.button}
@@ -274,9 +269,18 @@ const ColorsPage = () => {
                         onClick={() => change({ accent: color })}
                     />
                 ))}
-                <input type="color" aria-label="Custom accent" value={settings.accent} onChange={(event) => change({ accent: event.target.value })} />
+                <input
+                    type="color"
+                    aria-label="Custom accent"
+                    value={settings.accent}
+                    onChange={(event) => change({ accent: event.target.value })}
+                />
             </div>
-            <Toggle label="Show accent color on the taskbar" on={settings.accentTaskbar} onChange={(accentTaskbar) => change({ accentTaskbar })} />
+            <Toggle
+                label="Show accent color on the taskbar"
+                on={settings.accentTaskbar}
+                onChange={(accentTaskbar) => change({ accentTaskbar })}
+            />
         </>
     )
 }
@@ -287,7 +291,12 @@ const TaskbarPage = () => {
         <>
             <Toggle label="Show seconds in the clock" on={settings.showSeconds} onChange={(showSeconds) => change({ showSeconds })} />
             <h3>Pinned apps</h3>
-            <p>{settings.pinned.map((id) => appById(id)?.name).filter(Boolean).join(', ') || 'Nothing is pinned.'}</p>
+            <p>
+                {settings.pinned
+                    .map((id) => appById(id)?.name)
+                    .filter(Boolean)
+                    .join(', ') || 'Nothing is pinned.'}
+            </p>
             <p>Right-click an app in Start or on the taskbar to pin or unpin it.</p>
             <button className={styles.button} onClick={() => change({ pinned: defaultSettings.pinned, tiles: defaultSettings.tiles })}>
                 Restore default pins
@@ -303,7 +312,12 @@ const NetworkPage = () => {
         <>
             <Toggle label="Wi-Fi" on={online} onChange={(wifi) => change({ wifi, airplane: wifi ? false : settings.airplane })} />
             <Toggle label="Airplane mode" on={settings.airplane} onChange={(airplane) => change({ airplane })} />
-            <Toggle label="Bluetooth" on={settings.bluetooth && !settings.airplane} disabled={settings.airplane} onChange={(bluetooth) => change({ bluetooth })} />
+            <Toggle
+                label="Bluetooth"
+                on={settings.bluetooth && !settings.airplane}
+                disabled={settings.airplane}
+                onChange={(bluetooth) => change({ bluetooth })}
+            />
             {online && (
                 <Choice
                     label="Network"

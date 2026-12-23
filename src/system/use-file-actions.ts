@@ -60,7 +60,11 @@ export const useFileActions = (surface = '') => {
 
         const importFile = async (file: File, parentId: string) => {
             if (file.size > MAX_IMPORT_BYTES) {
-                ask({ title: 'Import', message: `${file.name} is too large. The limit is ${formatSize(MAX_IMPORT_BYTES)}.`, tone: 'warning' })
+                ask({
+                    title: 'Import',
+                    message: `${file.name} is too large. The limit is ${formatSize(MAX_IMPORT_BYTES)}.`,
+                    tone: 'warning'
+                })
                 return
             }
             try {
@@ -96,8 +100,12 @@ export const useFileActions = (surface = '') => {
 
         const open = (node: FsNode) => {
             const app = appForFile(node)
-            if (app === 'notepad' && node.content.startsWith('data:')) {
-                ask({ title: node.name, message: 'No app here can open this type of file. You can still download it to your device.', tone: 'info' })
+            if (['notepad', 'wordpad', 'edge'].includes(app) && node.content.startsWith('data:')) {
+                ask({
+                    title: node.name,
+                    message: 'No app here can open this type of file. You can still download it to your device.',
+                    tone: 'info'
+                })
                 return
             }
             launch(app, node.type === 'folder' ? { folderId: node.id } : { nodeId: node.id })

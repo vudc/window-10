@@ -203,6 +203,25 @@
     }
 }
 
+.days .dot {
+    display: block;
+    width: 4px;
+    height: 4px;
+    margin: -1px auto 0;
+    padding: 0;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.agenda {
+    max-height: 130px;
+    margin-top: 14px;
+    padding-top: 12px;
+    overflow-y: auto;
+    font-size: 14px;
+    border-top: 1px solid var(--panel-line);
+}
+
 .outside {
     color: #7d7d7d;
 }

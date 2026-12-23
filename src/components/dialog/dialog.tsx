@@ -48,7 +48,12 @@ const Dialog = () => {
                 </div>
                 <div className={styles.actions}>
                     {buttons.map((button, index) => (
-                        <button key={button} data-primary={index === 0 || undefined} className={styles.button} onClick={() => answer(id, button)}>
+                        <button
+                            key={button}
+                            data-primary={index === 0 || undefined}
+                            className={styles.button}
+                            onClick={() => answer(id, button)}
+                        >
                             {button}
                         </button>
                     ))}

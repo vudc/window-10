@@ -42,6 +42,16 @@ const ALL_APPS: AppDefinition[] = [
         keywords: 'math sum'
     },
     {
+        id: 'calendar',
+        name: 'Calendar',
+        component: lazy(() => import('../apps/calendar/calendar')),
+        size: { width: 900, height: 600 },
+        minSize: { width: 340, height: 420 },
+        singleton: true,
+        tile: 'wide',
+        keywords: 'event reminder schedule date'
+    },
+    {
         id: 'terminal',
         name: 'Command Prompt',
         component: lazy(() => import('../apps/terminal/terminal')),
@@ -139,6 +149,14 @@ const ALL_APPS: AppDefinition[] = [
         keywords: 'process performance'
     },
     {
+        id: 'wordpad',
+        name: 'WordPad',
+        component: lazy(() => import('../apps/wordpad/wordpad')),
+        size: { width: 880, height: 600 },
+        minSize: { width: 340, height: 320 },
+        keywords: 'word document rich text write'
+    },
+    {
         id: 'run',
         name: 'Run',
         component: lazy(() => import('../apps/run/run')),
@@ -162,5 +180,6 @@ export const appForFile = (node: FsNode) => {
     if (node.type === 'folder') return 'explorer'
     if (isImage(node)) return 'photos'
     if (isMedia(node)) return 'media-player'
+    if (extensionOf(node.name) === 'doc') return 'wordpad'
     return ['htm', 'html'].includes(extensionOf(node.name)) ? 'edge' : 'notepad'
 }

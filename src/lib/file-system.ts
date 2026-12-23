@@ -160,7 +160,7 @@ const assertName = (name: string) => {
 
 const assertFolder = (fs: FileSystem, id: string) => {
     if (fs[id]?.type !== 'folder') throw new FsError('The destination folder no longer exists.')
-    if (id === ROOT) throw new FsError('You can\'t put items directly in This PC. Choose a folder instead.')
+    if (id === ROOT) throw new FsError("You can't put items directly in This PC. Choose a folder instead.")
 }
 
 const assertEditable = (fs: FileSystem, id: string) => {
@@ -210,7 +210,7 @@ export const moveNode = (fs: FileSystem, id: string, parentId: string): FileSyst
 export const copyNode = (fs: FileSystem, id: string, parentId: string, now = Date.now()): FileSystem => {
     if (!fs[id]) throw new FsError('This item no longer exists.')
     assertFolder(fs, parentId)
-    if (parentId === RECYCLE) throw new FsError('You can\'t copy items to the Recycle Bin.')
+    if (parentId === RECYCLE) throw new FsError("You can't copy items to the Recycle Bin.")
     if (isInside(fs, parentId, id)) throw new FsError('The destination folder is a subfolder of the source folder.')
     const next = { ...fs }
     const clone = (source: FsNode, target: string, name: string) => {

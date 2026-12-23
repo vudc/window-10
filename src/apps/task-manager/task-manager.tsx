@@ -55,7 +55,13 @@ const Chart = ({ title, value, points, max, color }: ChartProps) => {
                 <strong>{title}</strong>
                 {value}
             </header>
-            <svg viewBox={`0 0 ${HISTORY - 1} 100`} preserveAspectRatio="none" style={{ borderColor: color }} role="img" aria-label={`${title}: ${value}`}>
+            <svg
+                viewBox={`0 0 ${HISTORY - 1} 100`}
+                preserveAspectRatio="none"
+                style={{ borderColor: color }}
+                role="img"
+                aria-label={`${title}: ${value}`}
+            >
                 {[25, 50, 75].map((y) => (
                     <path key={y} d={`M0 ${y}H${HISTORY}`} stroke={color} strokeOpacity="0.2" vectorEffect="non-scaling-stroke" />
                 ))}
@@ -80,7 +86,12 @@ const TaskManager = () => {
     const chosen = windows.find((item) => item.id === selected)
 
     return (
-        <div className={styles.manager} tabIndex={-1} data-autofocus onKeyDown={(event) => event.key === 'Delete' && chosen && requestClose(chosen.id)}>
+        <div
+            className={styles.manager}
+            tabIndex={-1}
+            data-autofocus
+            onKeyDown={(event) => event.key === 'Delete' && chosen && requestClose(chosen.id)}
+        >
             <div className={styles.tabs} role="tablist">
                 <button role="tab" aria-selected={tab === 'processes'} onClick={() => setTab('processes')}>
                     Processes
@@ -125,7 +136,13 @@ const TaskManager = () => {
                 </>
             ) : (
                 <div className={styles.charts}>
-                    <Chart title="Frame rate" value={`${latest.fps} fps`} points={samples.map((s) => s.fps)} max={Math.max(60, ...samples.map((s) => s.fps))} color="#117dbb" />
+                    <Chart
+                        title="Frame rate"
+                        value={`${latest.fps} fps`}
+                        points={samples.map((s) => s.fps)}
+                        max={Math.max(60, ...samples.map((s) => s.fps))}
+                        color="#117dbb"
+                    />
                     {latest.memory > 0 && (
                         <Chart
                             title="Memory (this page)"

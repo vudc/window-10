@@ -1,13 +1,13 @@
-import { KeyboardEvent, useCallback, useRef, useState } from 'react'
+import { KeyboardEvent, useRef, useState } from 'react'
 import Glyph from '../../components/glyph'
-import { createNode, DOCUMENTS, FsNode, isImage, newId, writeFile } from '../../lib/file-system'
+import { DOCUMENTS, FsNode, isImage } from '../../lib/file-system'
 import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
 import { useShell } from '../../system/shell-context'
-import { useFileActions } from '../../system/use-file-actions'
-import { useCloseGuard, useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
+import { useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import FileDialog from '../shared/file-dialog'
 import MenuBar from '../shared/menu-bar'
+import { useDocumentFile } from '../shared/use-document-file'
 import styles from './notepad.module.scss'
 
 const BASE_FONT = 15
@@ -16,77 +16,30 @@ const ZOOM_STEP = 10
 const isText = (node: FsNode) => node.type === 'file' && !isImage(node)
 
 const Notepad = ({ windowId, payload }: AppProps) => {
-    const { fs, current, apply } = useFiles()
+    const { fs } = useFiles()
     const { ask } = useShell()
     const { launch, requestClose } = useWindowsApi()
-    const { attempt } = useFileActions()
     const area = useRef<HTMLTextAreaElement>(null)
-    const [fileId, setFileId] = useState(payload.nodeId ?? null)
     const [text, setText] = useState(() => fs[payload.nodeId]?.content ?? '')
     const [saved, setSaved] = useState(text)
     const [wrap, setWrap] = useState(true)
     const [statusBar, setStatusBar] = useState(true)
     const [zoom, setZoom] = useState(100)
     const [caret, setCaret] = useState(0)
-    const [dialog, setDialog] = useState<'open' | 'save' | null>(null)
     const [finding, setFinding] = useState(false)
     const [needle, setNeedle] = useState('')
     const [replacement, setReplacement] = useState('')
-    const afterSave = useRef<(saved: boolean) => void>(null)
 
-    const file = fs[fileId]
-    const name = file?.name ?? 'Untitled'
     const dirty = text !== saved
+    const { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard } = useDocumentFile({
+        windowId,
+        appName: 'Notepad',
+        initialId: payload.nodeId,
+        dirty,
+        read: () => text,
+        onSaved: setSaved
+    })
     useWindowTitle(windowId, `${dirty ? '*' : ''}${name} - Notepad`)
-    useRestorePayload(windowId, fileId ? { nodeId: fileId } : {})
-
-    const finishSave = useCallback((success: boolean) => {
-        afterSave.current?.(success)
-        afterSave.current = null
-    }, [])
-
-    const save = useCallback(() => {
-        if (!current()[fileId]) {
-            setDialog('save')
-            return
-        }
-        const success = attempt(() => apply((next) => writeFile(next, fileId, text)))
-        if (success) setSaved(text)
-        finishSave(success)
-    }, [apply, attempt, current, fileId, finishSave, text])
-
-    const saveAs = (folderId: string, fileName: string, existingId: string | null) => {
-        const id = existingId ?? newId()
-        const success = attempt(() =>
-            apply((next) =>
-                existingId
-                    ? writeFile(next, id, text)
-                    : createNode(next, { id, parentId: folderId, name: fileName, type: 'file', content: text })
-            )
-        )
-        if (success) {
-            setFileId(id)
-            setSaved(text)
-        }
-        setDialog(null)
-        finishSave(success)
-    }
-
-    const confirmDiscard = useCallback(async () => {
-        if (!dirty) return true
-        const answer = await ask({
-            title: 'Notepad',
-            message: `Do you want to save changes to ${name}?`,
-            tone: 'question',
-            buttons: ['Save', "Don't save", 'Cancel']
-        })
-        if (answer !== 'Save') return answer === "Don't save"
-        return new Promise<boolean>((resolve) => {
-            afterSave.current = resolve
-            save()
-        })
-    }, [ask, dirty, name, save])
-    useCloseGuard(windowId, dirty ? confirmDiscard : null)
 
     const reset = (content: string, id: string | null) => {
         setText(content)
@@ -236,7 +189,13 @@ const Notepad = ({ windowId, payload }: AppProps) => {
                         findNext()
                     }}
                 >
-                    <input autoFocus aria-label="Find what" placeholder="Find" value={needle} onChange={(event) => setNeedle(event.target.value)} />
+                    <input
+                        autoFocus
+                        aria-label="Find what"
+                        placeholder="Find"
+                        value={needle}
+                        onChange={(event) => setNeedle(event.target.value)}
+                    />
                     <input
                         aria-label="Replace with"
                         placeholder="Replace"
@@ -273,10 +232,7 @@ const Notepad = ({ windowId, payload }: AppProps) => {
                         if (await confirmDiscard()) reset(node.content, node.id)
                     }}
                     onSave={saveAs}
-                    onCancel={() => {
-                        setDialog(null)
-                        finishSave(false)
-                    }}
+                    onCancel={cancelDialog}
                 />
             )}
         </div>

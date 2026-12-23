@@ -89,7 +89,8 @@ const Desktop = () => {
     })
 
     const sortBy = (key: SortKey) => {
-        const value = (node: FsNode) => ({ name: node.name.toLowerCase(), type: typeLabel(node), modified: -node.modified, size: sizeOf(fs, node.id) }[key])
+        const value = (node: FsNode) =>
+            ({ name: node.name.toLowerCase(), type: typeLabel(node), modified: -node.modified, size: sizeOf(fs, node.id) }[key])
         const files = childrenOf(fs, DESKTOP).sort((a, b) => (value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0))
         const sorted = [...items.filter((item) => item.node?.parentId !== DESKTOP).map((item) => item.id), ...files.map((node) => node.id)]
         change({ iconPositions: placeIcons(sorted, {}, grid) })
@@ -146,7 +147,13 @@ const Desktop = () => {
                 { label: 'Properties', onSelect: () => actions.showProperties(item.node) }
             ]
         }
-        const menu = item.appId ? [open] : special[item.id] ?? actions.itemMenu(item.node, ids.filter((id) => fs[id] && !fs[id].system))
+        const menu = item.appId
+            ? [open]
+            : special[item.id] ??
+              actions.itemMenu(
+                  item.node,
+                  ids.filter((id) => fs[id] && !fs[id].system)
+              )
         openMenu({ x: event.clientX, y: event.clientY, items: menu })
     }
 

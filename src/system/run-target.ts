@@ -7,6 +7,10 @@ const ALIASES: Record<string, string> = {
     cmd: 'terminal',
     mspaint: 'paint',
     msedge: 'edge',
+    write: 'wordpad',
+    word: 'wordpad',
+    wmplayer: 'media-player',
+    explorer: 'explorer',
     winmine: 'minesweeper',
     control: 'settings',
     'ms-settings:': 'settings',
@@ -14,7 +18,10 @@ const ALIASES: Record<string, string> = {
 }
 
 export const findApp = (text: string) => {
-    const key = text.trim().toLowerCase().replace(/\.exe$/, '')
+    const key = text
+        .trim()
+        .toLowerCase()
+        .replace(/\.exe$/, '')
     return appById(ALIASES[key] ?? key) ?? APPS.find((app) => app.name.toLowerCase() === key)
 }
 

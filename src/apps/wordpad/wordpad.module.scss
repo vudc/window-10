@@ -1,0 +1,102 @@
+.wordpad {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.ribbon {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line);
+
+    button {
+        min-width: 28px;
+        height: 28px;
+        padding: 0 7px;
+        font-size: 14px;
+        border: 1px solid transparent;
+
+        &:hover {
+            background: var(--bg-hover);
+        }
+
+        &[aria-pressed='true'] {
+            background: var(--bg-select);
+            border-color: var(--accent);
+        }
+    }
+
+    select {
+        height: 26px;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--line);
+    }
+
+    hr {
+        width: 1px;
+        height: 22px;
+        margin: 0 4px;
+        border: 0;
+        background: var(--line);
+    }
+}
+
+.desk {
+    flex: 1;
+    min-height: 0;
+    padding: 18px;
+    overflow: auto;
+    background: #c9d3e2;
+}
+
+[data-theme='dark'] .desk {
+    background: #333;
+}
+
+.page {
+    max-width: 720px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 48px 56px;
+    font-family: Calibri, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    overflow-wrap: anywhere;
+
+    h1 {
+        font-size: 30px;
+        font-weight: 600;
+    }
+
+    h2 {
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    ul {
+        padding-left: 28px;
+        list-style: disc;
+    }
+
+    ol {
+        padding-left: 28px;
+        list-style: decimal;
+    }
+
+    @container (max-width: 560px) {
+        padding: 20px;
+    }
+}

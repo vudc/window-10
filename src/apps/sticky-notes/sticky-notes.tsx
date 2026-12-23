@@ -71,7 +71,13 @@ const NoteList = () => {
     return (
         <div className={styles.list}>
             <header>
-                <input data-autofocus aria-label="Search notes" placeholder="Search..." value={query} onChange={(event) => setQuery(event.target.value)} />
+                <input
+                    data-autofocus
+                    aria-label="Search notes"
+                    placeholder="Search..."
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                />
                 <button className={styles.icon} aria-label="New note" onClick={() => open(createNote())}>
                     <Glyph name="plus" />
                 </button>

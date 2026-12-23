@@ -54,7 +54,12 @@ const MediaPlayer = ({ windowId, payload }: AppProps) => {
     const play = () => {
         startVisualizer()
         media.current.play().catch((error: DOMException) => {
-            if (error.name === 'NotSupportedError') ask({ title: 'Media Player', message: `Can't play ${track.name}. The browser does not support this format.`, tone: 'error' })
+            if (error.name === 'NotSupportedError')
+                ask({
+                    title: 'Media Player',
+                    message: `Can't play ${track.name}. The browser does not support this format.`,
+                    tone: 'error'
+                })
         })
     }
 
@@ -106,7 +111,12 @@ const MediaPlayer = ({ windowId, payload }: AppProps) => {
                 <div className={styles.library}>
                     <h2>My media</h2>
                     {library.map((node) => (
-                        <button key={node.id} title={node.name} className={cn({ [styles.current]: node.id === track?.id })} onClick={() => select(node.id)}>
+                        <button
+                            key={node.id}
+                            title={node.name}
+                            className={cn({ [styles.current]: node.id === track?.id })}
+                            onClick={() => select(node.id)}
+                        >
                             <Glyph name={isVideo(node) ? 'video' : 'music'} size={18} />
                             <span>{node.name}</span>
                         </button>
