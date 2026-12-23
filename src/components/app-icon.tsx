@@ -30,6 +30,26 @@ const DRAWINGS: Record<string, ReactNode> = {
             )}
         </>
     ),
+    clock: (
+        <>
+            <circle cx="24" cy="24" r="20" fill="#fff" stroke="#2b7cd3" strokeWidth="5" />
+            <path d="M24 12v12l8 6" fill="none" stroke="#22262b" strokeWidth="3" />
+        </>
+    ),
+    solitaire: (
+        <>
+            <rect x="6" y="6" width="26" height="36" rx="3" fill="#3584e4" stroke="#fff" strokeWidth="2" transform="rotate(-10 19 24)" />
+            <rect x="17" y="7" width="26" height="36" rx="3" fill="#fff" stroke="#999" />
+            <path d="M30 15c6 7 10 9 10 13 0 5-6 6-8 3l1 5h-6l1-5c-2 3-8 2-8-3 0-4 4-6 10-13z" fill="#22262b" />
+        </>
+    ),
+    'sticky-notes': (
+        <>
+            <path d="M6 6h36v26L32 42H6z" fill="#ffd83b" />
+            <path d="M42 32H32v10z" fill="#c79a00" />
+            <path d="M13 16h22M13 23h22M13 30h13" stroke="#8a6d00" strokeWidth="2.5" />
+        </>
+    ),
     drive: (
         <>
             <path d="M8 18l5-8h22l5 8z" fill="#c4cad1" />

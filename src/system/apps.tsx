@@ -25,6 +25,15 @@ const lazy = (loader: () => Promise<{ default: ComponentType<AppProps> }>) => dy
 
 const ALL_APPS: AppDefinition[] = [
     {
+        id: 'clock',
+        name: 'Alarms & Clock',
+        component: lazy(() => import('../apps/clock/clock')),
+        size: { width: 520, height: 520 },
+        minSize: { width: 340, height: 380 },
+        singleton: true,
+        keywords: 'timer stopwatch world time'
+    },
+    {
         id: 'calculator',
         name: 'Calculator',
         component: lazy(() => import('../apps/calculator/calculator')),
@@ -95,6 +104,22 @@ const ALL_APPS: AppDefinition[] = [
         minSize: { width: 420, height: 360 },
         singleton: true,
         keywords: 'control panel personalization wallpaper'
+    },
+    {
+        id: 'solitaire',
+        name: 'Solitaire',
+        component: lazy(() => import('../apps/solitaire/solitaire')),
+        size: { width: 800, height: 620 },
+        minSize: { width: 380, height: 420 },
+        keywords: 'game cards klondike'
+    },
+    {
+        id: 'sticky-notes',
+        name: 'Sticky Notes',
+        component: lazy(() => import('../apps/sticky-notes/sticky-notes')),
+        size: { width: 320, height: 360 },
+        minSize: { width: 240, height: 200 },
+        keywords: 'note reminder memo'
     },
     {
         id: 'taskmgr',

@@ -16,6 +16,7 @@ export type WindowMode = 'normal' | 'maximized' | SnapZone
 export interface WindowPayload {
     folderId?: string
     nodeId?: string
+    noteId?: string
     section?: string
     url?: string
 }

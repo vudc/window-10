@@ -1,6 +1,6 @@
 let context: AudioContext | null = null
 
-const NOTES = { notify: [880, 1320], error: [330, 262], volume: [660] }
+const NOTES = { notify: [880, 1320], error: [330, 262], volume: [660], alarm: [988, 988, 988, 1319] }
 
 export const playSound = (name: keyof typeof NOTES, volume: number) => {
     if (volume <= 0 || typeof AudioContext === 'undefined') return

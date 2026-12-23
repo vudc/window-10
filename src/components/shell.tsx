@@ -4,6 +4,7 @@ import { load, save } from '../lib/storage'
 import { FilesProvider } from '../system/files-context'
 import { SettingsProvider, useSettings } from '../system/settings-context'
 import { Phase, ShellProvider, useShell } from '../system/shell-context'
+import { useAlarmService } from '../system/use-alarm-service'
 import { WindowsProvider } from '../system/windows-context'
 import ContextMenu from './context-menu/context-menu'
 import Desktop from './desktop/desktop'
@@ -49,6 +50,7 @@ const Screen = () => {
     const { phase, setPhase, notify } = useShell()
     const { settings } = useSettings()
     usePhaseTimer()
+    useAlarmService()
 
     useEffect(() => {
         const root = document.documentElement

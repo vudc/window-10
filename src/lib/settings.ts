@@ -92,5 +92,5 @@ export const defaultSettings: Settings = {
     showIcons: true,
     iconPositions: {},
     pinned: ['explorer', 'edge', 'notepad', 'settings'],
-    tiles: ['edge', 'explorer', 'photos', 'calculator', 'paint', 'notepad', 'terminal', 'minesweeper', 'settings', 'taskmgr']
+    tiles: ['edge', 'explorer', 'photos', 'calculator', 'paint', 'notepad', 'terminal', 'solitaire', 'minesweeper', 'clock', 'sticky-notes', 'settings', 'taskmgr']
 }
