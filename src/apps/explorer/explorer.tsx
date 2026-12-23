@@ -25,6 +25,7 @@ import { useFiles } from '../../system/files-context'
 import { MenuItem, useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
 import { useFileKeys } from '../../system/use-file-keys'
+import { useStorageQuota } from '../../system/use-storage-quota'
 import { useSelection } from '../../system/use-selection'
 import { useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
 import styles from './explorer.module.scss'
@@ -33,7 +34,6 @@ import Tree from './tree'
 type Tab = 'home' | 'view'
 type View = 'icons' | 'details'
 
-const STORAGE_BYTES = 5 * 1024 * 1024
 const COLUMNS: { key: SortKey; label: string }[] = [
     { key: 'name', label: 'Name' },
     { key: 'modified', label: 'Date modified' },
@@ -46,6 +46,7 @@ const Explorer = ({ windowId, payload }: AppProps) => {
     const { openMenu, ask } = useShell()
     const { launch, requestClose } = useWindowsApi()
     const actions = useFileActions(windowId)
+    const quota = useStorageQuota()
     const renamingId = renaming?.surface === windowId ? renaming.id : null
     const [history, setHistory] = useState({ stack: [payload.folderId ?? ROOT], index: 0 })
     const [tab, setTab] = useState<Tab>('home')
@@ -121,6 +122,10 @@ const Explorer = ({ windowId, payload }: AppProps) => {
             event.preventDefault()
             event.stopPropagation()
             setDropTarget(null)
+            if (event.dataTransfer.files.length) {
+                if (id !== RECYCLE) actions.importFiles(Array.from(event.dataTransfer.files), id)
+                return
+            }
             const ids = getDraggedItems(event).filter((item) => fs[item] && !fs[item].system && item !== id)
             if (ids.length) actions.move(ids, id)
         }
@@ -232,6 +237,7 @@ const Explorer = ({ windowId, payload }: AppProps) => {
                   { icon: 'trash', label: 'Delete', disabled: !editable.length, run: () => actions.remove(editable) },
                   { icon: 'brush', label: 'Rename', disabled: editable.length !== 1, run: () => setRenaming({ id: editable[0], surface: windowId }) },
                   { icon: 'folder', label: 'New folder', disabled: !writable, run: () => actions.create(folderId, 'folder', 'New folder') },
+                  { icon: 'download', label: 'Import', disabled: !writable, run: () => actions.chooseImports(folderId) },
                   { icon: 'info', label: 'Properties', run: () => actions.showProperties(fs[selected[0]] ?? folder) }
               ]
 
@@ -339,10 +345,10 @@ const Explorer = ({ windowId, payload }: AppProps) => {
                                     <span>
                                         {fs[DRIVE].name}
                                         <span className={styles.meter} style={{ display: 'block' }}>
-                                            <i style={{ width: `${Math.min(100, (usage / STORAGE_BYTES) * 100)}%` }} />
+                                            <i style={{ width: `${Math.min(100, (usage / quota) * 100)}%` }} />
                                         </span>
                                         <small>
-                                            {formatSize(Math.max(0, STORAGE_BYTES - usage))} free of {formatSize(STORAGE_BYTES)}
+                                            {formatSize(Math.max(0, quota - usage))} free of {formatSize(quota)}
                                         </small>
                                     </span>
                                 </button>

@@ -189,6 +189,10 @@ const Desktop = () => {
 
     const dropOnDesktop = (event: DragEvent) => {
         event.preventDefault()
+        if (event.dataTransfer.files.length) {
+            actions.importFiles(Array.from(event.dataTransfer.files), DESKTOP)
+            return
+        }
         const ids = getDraggedItems(event)
         if (!ids.length) return
         const foreign = ids.filter((id) => fs[id] && !positions[id])

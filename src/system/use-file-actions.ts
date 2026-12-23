@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import {
     childrenOf,
     copyNode,
+    copyWallpaper,
     createNode,
     emptyRecycleBin,
     formatSize,
@@ -17,8 +18,11 @@ import {
     renameNode,
     restoreNode,
     sizeOf,
-    typeLabel
+    typeLabel,
+    WALLPAPER_COPY
 } from '../lib/file-system'
+import { asset } from '../lib/asset'
+import { MAX_IMPORT_BYTES, readImport } from '../lib/import-files'
 import { appForFile } from './apps'
 import { useFiles } from './files-context'
 import { useSettings } from './settings-context'
@@ -45,7 +49,59 @@ export const useFileActions = (surface = '') => {
             }
         }
 
-        const open = (node: FsNode) => launch(appForFile(node), node.type === 'folder' ? { folderId: node.id } : { nodeId: node.id })
+        const setWallpaper = (content: string) => {
+            if (content.startsWith('/')) {
+                change({ wallpaper: content })
+                return
+            }
+            apply((fs) => copyWallpaper(fs, content))
+            change({ wallpaper: WALLPAPER_COPY })
+        }
+
+        const importFile = async (file: File, parentId: string) => {
+            if (file.size > MAX_IMPORT_BYTES) {
+                ask({ title: 'Import', message: `${file.name} is too large. The limit is ${formatSize(MAX_IMPORT_BYTES)}.`, tone: 'warning' })
+                return
+            }
+            try {
+                const content = await readImport(file)
+                attempt(() => apply((fs) => createNode(fs, { id: newId(), parentId, name: file.name, type: 'file', content })))
+            } catch (error) {
+                if (!(error instanceof DOMException)) throw error
+                ask({ title: 'Import', message: `${file.name} could not be read. Folders can't be imported.`, tone: 'error' })
+            }
+        }
+
+        const importFiles = async (files: File[], parentId: string) => {
+            for (const file of files) await importFile(file, parentId)
+        }
+
+        const chooseImports = (parentId: string) => {
+            const input = document.createElement('input')
+            input.type = 'file'
+            input.multiple = true
+            input.onchange = () => importFiles(Array.from(input.files), parentId)
+            input.click()
+        }
+
+        const download = (node: FsNode) => {
+            const stored = /^(data:|\/assets\/)/.test(node.content)
+            const url = stored ? asset(node.content) : URL.createObjectURL(new Blob([node.content], { type: 'text/plain' }))
+            const link = document.createElement('a')
+            link.href = url
+            link.download = node.name
+            link.click()
+            if (!stored) setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }
+
+        const open = (node: FsNode) => {
+            const app = appForFile(node)
+            if (app === 'notepad' && node.content.startsWith('data:')) {
+                ask({ title: node.name, message: 'No app here can open this type of file. You can still download it to your device.', tone: 'info' })
+                return
+            }
+            launch(app, node.type === 'folder' ? { folderId: node.id } : { nodeId: node.id })
+        }
 
         const create = (parentId: string, type: FsNode['type'], name: string) => {
             const id = newId()
@@ -109,7 +165,9 @@ export const useFileActions = (surface = '') => {
 
         const newItems = (parentId: string): MenuItem[] => [
             { label: 'Folder', icon: 'folder', onSelect: () => create(parentId, 'folder', 'New folder') },
-            { label: 'Text Document', icon: 'text-file', onSelect: () => create(parentId, 'file', 'New Text Document.txt') }
+            { label: 'Text Document', icon: 'text-file', onSelect: () => create(parentId, 'file', 'New Text Document.txt') },
+            { separator: true },
+            { label: 'Import from this device...', onSelect: () => chooseImports(parentId) }
         ]
 
         const itemMenu = (node: FsNode, selection: string[]): MenuItem[] => {
@@ -127,13 +185,14 @@ export const useFileActions = (surface = '') => {
             }
             const extras: MenuItem[] = isImage(node)
                 ? [
-                      { label: 'Set as desktop background', onSelect: () => change({ wallpaper: node.content }) },
+                      { label: 'Set as desktop background', onSelect: () => setWallpaper(node.content) },
                       { label: 'Edit with Paint', icon: 'paint', onSelect: () => launch('paint', { nodeId: node.id }) }
                   ]
                 : []
             return [
                 { label: 'Open', bold: true, onSelect: () => nodes.forEach(open) },
                 ...extras,
+                ...(node.type === 'file' ? [{ label: 'Download to this device', onSelect: () => download(node) }] : []),
                 { separator: true },
                 { label: 'Cut', hint: 'Ctrl+X', disabled: locked, onSelect: () => setClipboard({ mode: 'cut', ids }) },
                 { label: 'Copy', hint: 'Ctrl+C', onSelect: () => setClipboard({ mode: 'copy', ids }) },
@@ -146,6 +205,22 @@ export const useFileActions = (surface = '') => {
             ]
         }
 
-        return { attempt, open, create, rename, remove, restore, emptyBin, move, paste, showProperties, newItems, itemMenu }
+        return {
+            attempt,
+            setWallpaper,
+            importFiles,
+            chooseImports,
+            open,
+            create,
+            rename,
+            remove,
+            restore,
+            emptyBin,
+            move,
+            paste,
+            showProperties,
+            newItems,
+            itemMenu
+        }
     }, [apply, ask, change, clipboard, current, launch, setClipboard, setRenaming, surface])
 }

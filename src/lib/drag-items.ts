@@ -7,7 +7,7 @@ export const setDraggedItems = (event: DragEvent, ids: string[]) => {
     event.dataTransfer.effectAllowed = 'move'
 }
 
-export const hasDraggedItems = (event: DragEvent) => event.dataTransfer.types.includes(MIME)
+export const hasDraggedItems = (event: DragEvent) => event.dataTransfer.types.includes(MIME) || event.dataTransfer.types.includes('Files')
 
 export const getDraggedItems = (event: DragEvent): string[] => {
     try {

@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic'
 import { ComponentType } from 'react'
-import { extensionOf, FsNode, isImage } from '../lib/file-system'
+import { extensionOf, FsNode, isImage, isMedia } from '../lib/file-system'
 import { Size, WindowPayload } from '../lib/window-manager'
 
 export interface AppProps {
@@ -56,6 +56,15 @@ const ALL_APPS: AppDefinition[] = [
         minSize: { width: 420, height: 300 },
         tile: 'wide',
         keywords: 'files folder this pc'
+    },
+    {
+        id: 'media-player',
+        name: 'Media Player',
+        component: lazy(() => import('../apps/media-player/media-player')),
+        size: { width: 860, height: 540 },
+        minSize: { width: 340, height: 280 },
+        singleton: true,
+        keywords: 'music audio video song groove movies'
     },
     {
         id: 'edge',
@@ -152,5 +161,6 @@ export const searchApps = (query: string) => {
 export const appForFile = (node: FsNode) => {
     if (node.type === 'folder') return 'explorer'
     if (isImage(node)) return 'photos'
-    return ['url', 'html'].includes(extensionOf(node.name)) ? 'edge' : 'notepad'
+    if (isMedia(node)) return 'media-player'
+    return ['htm', 'html'].includes(extensionOf(node.name)) ? 'edge' : 'notepad'
 }

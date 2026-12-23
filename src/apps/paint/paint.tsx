@@ -5,7 +5,6 @@ import { createNode, FsNode, isImage, newId, PICTURES, writeFile } from '../../l
 import { floodFill } from '../../lib/flood-fill'
 import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
-import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
 import { useCloseGuard, useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
@@ -47,10 +46,9 @@ const isRaster = (node: FsNode) => isImage(node) && node.content.startsWith('dat
 
 const Paint = ({ windowId, payload }: AppProps) => {
     const { fs, current, apply } = useFiles()
-    const { change } = useSettings()
     const { ask } = useShell()
     const { requestClose } = useWindowsApi()
-    const { attempt } = useFileActions()
+    const { attempt, setWallpaper } = useFileActions()
     const canvas = useRef<HTMLCanvasElement>(null)
     const stroke = useRef<{ start: Point; last: Point; color: string; before: ImageData } | null>(null)
     const past = useRef<ImageData[]>([])
@@ -352,7 +350,7 @@ const Paint = ({ windowId, payload }: AppProps) => {
                 { label: 'Save as...', hint: 'Ctrl+Shift+S', onSelect: () => setDialog('save') },
                 { label: 'Download to this device', onSelect: download },
                 { separator: true },
-                { label: 'Set as desktop background', disabled: !file || dirty, onSelect: () => change({ wallpaper: file.content }) },
+                { label: 'Set as desktop background', disabled: !file || dirty, onSelect: () => setWallpaper(file.content) },
                 { separator: true },
                 { label: 'Exit', onSelect: () => requestClose(windowId) }
             ]

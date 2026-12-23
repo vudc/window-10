@@ -5,7 +5,7 @@ import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useNow } from '../../system/use-now'
 import Glyph from '../glyph'
-import { wallpaperStyle } from '../wallpaper'
+import { useWallpaper } from '../use-wallpaper'
 import styles from './lock-screen.module.scss'
 import Spinner from './spinner'
 
@@ -14,6 +14,7 @@ const WELCOME_MS = 700
 const LockScreen = () => {
     const { setPhase } = useShell()
     const { settings } = useSettings()
+    const wallpaper = useWallpaper()
     const now = useNow()
     const [lifted, setLifted] = useState(false)
     const [entering, setEntering] = useState(false)
@@ -36,7 +37,7 @@ const LockScreen = () => {
     }, [entering, setPhase])
 
     return (
-        <div className={styles.screen} style={wallpaperStyle(settings)} onContextMenu={(event) => event.preventDefault()}>
+        <div className={styles.screen} style={wallpaper} onContextMenu={(event) => event.preventDefault()}>
             {lifted && (
                 <div className={styles['sign-in']}>
                     <span className={styles.avatar}>

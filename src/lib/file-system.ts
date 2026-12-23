@@ -5,6 +5,7 @@ export interface FsNode {
     parentId: string | null
     modified: number
     content?: string
+    size?: number
     system?: boolean
     restoreTo?: string
 }
@@ -20,6 +21,7 @@ export const DESKTOP = 'desktop'
 export const DOCUMENTS = 'documents'
 export const PICTURES = 'pictures'
 export const RECYCLE = 'recycle'
+export const WALLPAPER_COPY = 'wallpaper-copy'
 export const LIBRARIES = [DESKTOP, DOCUMENTS, 'downloads', 'music', PICTURES, 'videos']
 
 const FORBIDDEN = /[\\/:*?"<>|]/
@@ -36,13 +38,14 @@ export const createFileSystem = (now: number): FileSystem => {
         modified: now,
         system: true
     })
-    const file = (id: string, name: string, parentId: string, content: string): FsNode => ({
+    const file = (id: string, name: string, parentId: string, content: string, size?: number): FsNode => ({
         id,
         name,
         parentId,
         type: 'file',
         modified: now,
-        content
+        content,
+        size
     })
     const nodes = [
         folder(ROOT, 'This PC', null),
@@ -76,10 +79,12 @@ export const createFileSystem = (now: number): FileSystem => {
         ),
         file('shopping', 'Shopping list.txt', DOCUMENTS, 'Milk\nEggs\nCoffee\nBread'),
         file('ideas', 'Ideas.txt', DOCUMENTS, 'Write down one good idea every day.'),
-        file('pic-windows', 'Windows.jpg', PICTURES, '/assets/images/background.jpg'),
-        file('pic-dunes', 'Dunes.svg', PICTURES, '/assets/images/dunes.svg'),
-        file('pic-lake', 'Lake.svg', PICTURES, '/assets/images/lake.svg'),
-        file('pic-night', 'Night.svg', PICTURES, '/assets/images/night.svg')
+        file('pic-windows', 'Windows.jpg', PICTURES, '/assets/images/background.jpg', 238488),
+        file('pic-dunes', 'Dunes.svg', PICTURES, '/assets/images/dunes.svg', 1003),
+        file('pic-lake', 'Lake.svg', PICTURES, '/assets/images/lake.svg', 975),
+        file('pic-night', 'Night.svg', PICTURES, '/assets/images/night.svg', 1190),
+        file('song-morning', 'Morning Light.wav', 'music', '/assets/audio/morning-light.wav', 292207),
+        file('song-night', 'Night Drive.wav', 'music', '/assets/audio/night-drive.wav', 285667)
     ]
     return Object.fromEntries(nodes.map((node) => [node.id, node]))
 }
@@ -180,7 +185,7 @@ export const createNode = (fs: FileSystem, { id, parentId, name, type, content }
 
 export const writeFile = (fs: FileSystem, id: string, content: string, now = Date.now()): FileSystem => {
     if (fs[id]?.type !== 'file') throw new FsError('This file no longer exists.')
-    return { ...fs, [id]: { ...fs[id], content, modified: now } }
+    return { ...fs, [id]: { ...fs[id], content, size: undefined, modified: now } }
 }
 
 export const renameNode = (fs: FileSystem, id: string, name: string): FileSystem => {
@@ -251,17 +256,36 @@ export const searchNodes = (fs: FileSystem, query: string, folderId: string) => 
         .sort((a, b) => collator.compare(a.name, b.name))
 }
 
+const contentSize = ({ size, content = '' }: FsNode) => {
+    if (size !== undefined) return size
+    const encoded = content.match(/^data:[^,]*;base64,/)
+    return encoded ? Math.floor(((content.length - encoded[0].length) * 3) / 4) : content.length
+}
+
 export const sizeOf = (fs: FileSystem, id: string): number =>
-    fs[id].type === 'file' ? (fs[id].content ?? '').length : childrenOf(fs, id).reduce((total, child) => total + sizeOf(fs, child.id), 0)
+    fs[id].type === 'file' ? contentSize(fs[id]) : childrenOf(fs, id).reduce((total, child) => total + sizeOf(fs, child.id), 0)
 
 export const formatSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} bytes`
     const kilobytes = Math.ceil(bytes / 1024)
-    return kilobytes < 1024 ? `${kilobytes} KB` : `${(kilobytes / 1024).toFixed(1)} MB`
+    if (kilobytes < 1024) return `${kilobytes} KB`
+    const megabytes = kilobytes / 1024
+    return megabytes < 1024 ? `${megabytes.toFixed(1)} MB` : `${(megabytes / 1024).toFixed(1)} GB`
 }
 
 export const isImage = (node: FsNode) =>
     node?.type === 'file' && ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(extensionOf(node.name))
+
+const AUDIO = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus']
+const VIDEO = ['mp4', 'webm', 'mov', 'm4v', 'ogv']
+
+export const isVideo = (node: FsNode) => node.type === 'file' && VIDEO.includes(extensionOf(node.name))
+export const isMedia = (node: FsNode) => isVideo(node) || (node.type === 'file' && AUDIO.includes(extensionOf(node.name)))
+
+export const copyWallpaper = (fs: FileSystem, content: string): FileSystem => ({
+    ...fs,
+    [WALLPAPER_COPY]: { id: WALLPAPER_COPY, name: 'Wallpaper', type: 'file', parentId: null, modified: Date.now(), content, system: true }
+})
 
 export const typeLabel = (node: FsNode) => {
     if (node.id === DRIVE) return 'Local Disk'

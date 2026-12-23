@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import BootScreen from '../components/lock-screen/boot-screen'
+import { readFiles, writeChanges } from '../lib/file-database'
 import { createFileSystem, FileSystem } from '../lib/file-system'
-import { load, save } from '../lib/storage'
 import { useShell } from './shell-context'
 
 export interface FileClipboard {
@@ -25,19 +26,44 @@ interface FilesApi {
 
 const FilesContext = createContext<FilesApi>(null)
 
-const loadFileSystem = () => {
+const withSystemFolders = (stored: FileSystem | null) => {
     const defaults = createFileSystem(Date.now())
-    const stored = load<FileSystem>('files')
     if (!stored) return defaults
     const systemFolders = Object.fromEntries(Object.entries(defaults).filter(([, node]) => node.system))
     return { ...systemFolders, ...stored }
 }
 
 export const FilesProvider = ({ children }: { children: ReactNode }) => {
+    const [initial, setInitial] = useState<{ stored: FileSystem; fs: FileSystem; failed: boolean } | null>(null)
+
+    useEffect(() => {
+        let cancelled = false
+        readFiles()
+            .then((stored) => ({ stored: stored ?? {}, fs: withSystemFolders(stored), failed: false }))
+            .catch(() => ({ stored: {}, fs: withSystemFolders(null), failed: true }))
+            .then((result) => !cancelled && setInitial(result))
+        return () => {
+            cancelled = true
+        }
+    }, [])
+
+    return initial ? <LoadedFiles {...initial}>{children}</LoadedFiles> : <BootScreen />
+}
+
+interface LoadedFilesProps {
+    children: ReactNode
+    stored: FileSystem
+    fs: FileSystem
+    failed: boolean
+}
+
+const LoadedFiles = ({ children, stored, fs: initialFs, failed }: LoadedFilesProps) => {
     const { notify } = useShell()
-    const [fs, setFs] = useState(loadFileSystem)
+    const [fs, setFs] = useState(initialFs)
     const latest = useRef(fs)
+    const persisted = useRef(stored)
     const warned = useRef(false)
+    const saving = useRef(false)
     const [clipboard, setClipboard] = useState<FileClipboard | null>(null)
     const [renaming, setRenaming] = useState<Renaming | null>(null)
 
@@ -48,17 +74,37 @@ export const FilesProvider = ({ children }: { children: ReactNode }) => {
         setFs(latest.current)
     }, [])
 
+    const warn = useCallback(
+        (body: string) => {
+            if (warned.current) return
+            warned.current = true
+            notify({ appId: 'explorer', title: 'Your files are not being saved', body })
+        },
+        [notify]
+    )
+
     useEffect(() => {
-        const saved = save('files', fs)
-        if (!saved && !warned.current) {
-            notify({
-                appId: 'explorer',
-                title: 'Low disk space',
-                body: 'This browser has no room left for your files. Recent changes will be lost when you reload. Delete some large pictures.'
-            })
+        if (failed) {
+            warn('This browser blocked storage for this page. Files will be lost when you close it.')
+            return
         }
-        warned.current = !saved
-    }, [fs, notify])
+        const flush = async () => {
+            if (saving.current) return
+            saving.current = true
+            try {
+                while (persisted.current !== latest.current) {
+                    const target = latest.current
+                    await writeChanges(persisted.current, target)
+                    persisted.current = target
+                }
+                warned.current = false
+            } catch {
+                warn('The browser has no room left. Delete some large files, or recent changes will be lost.')
+            }
+            saving.current = false
+        }
+        flush()
+    }, [fs, failed, warn])
 
     const api = useMemo(
         () => ({ fs, current, apply, clipboard, setClipboard, renaming, setRenaming }),

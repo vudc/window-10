@@ -16,7 +16,7 @@ import lockStyles from './lock-screen/lock-screen.module.scss'
 import Taskbar from './taskbar/taskbar'
 import Switcher from './switcher/switcher'
 import Toasts from './toasts/toasts'
-import { wallpaperStyle } from './wallpaper'
+import { useWallpaper } from './use-wallpaper'
 import WindowLayer from './window-layer/window-layer'
 
 const TIMED_PHASES: Partial<Record<Phase, { next: Phase; delay: number }>> = {
@@ -49,6 +49,7 @@ const Overlay = () => {
 const Screen = () => {
     const { phase, setPhase, notify } = useShell()
     const { settings } = useSettings()
+    const wallpaper = useWallpaper()
     usePhaseTimer()
     useAlarmService()
 
@@ -88,7 +89,7 @@ const Screen = () => {
 
     return (
         <>
-            <div style={{ position: 'fixed', inset: 0, ...wallpaperStyle(settings) }} inert={phase === 'lock' ? '' : undefined}>
+            <div style={{ position: 'fixed', inset: 0, ...wallpaper }} inert={phase === 'lock' ? '' : undefined}>
                 <Desktop />
                 <WindowLayer />
                 <Taskbar />

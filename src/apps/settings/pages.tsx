@@ -2,10 +2,11 @@ import cn from 'classnames'
 import { Fragment } from 'react'
 import { NETWORKS } from '../../components/flyouts/network'
 import Slider from '../../components/slider'
-import { wallpaperStyle } from '../../components/wallpaper'
+import { useWallpaper } from '../../components/use-wallpaper'
 import { asset } from '../../lib/asset'
 import { formatLongDate, formatTime } from '../../lib/clock'
-import { DRIVE, formatSize, isImage, isInside, RECYCLE, sizeOf } from '../../lib/file-system'
+import { clearFiles } from '../../lib/file-database'
+import { DRIVE, formatSize, isImage, isInside, RECYCLE, sizeOf, WALLPAPER_COPY } from '../../lib/file-system'
 import { ACCENTS, defaultSettings, Settings, SOLID_COLORS, WALLPAPERS } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { clearAll } from '../../lib/storage'
@@ -14,11 +15,11 @@ import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
+import { useStorageQuota } from '../../system/use-storage-quota'
 import { useNow } from '../../system/use-now'
 import { Choice, Field, Toggle } from './controls'
 import styles from './settings.module.scss'
 
-const STORAGE_BYTES = 5 * 1024 * 1024
 
 const DisplayPage = () => {
     const { settings, change } = useSettings()
@@ -97,6 +98,7 @@ const StoragePage = () => {
     const { fs } = useFiles()
     const { ask } = useShell()
     const actions = useFileActions()
+    const quota = useStorageQuota()
     const used = sizeOf(fs, DRIVE)
     const recycled = sizeOf(fs, RECYCLE)
 
@@ -105,6 +107,7 @@ const StoragePage = () => {
         const answer = await ask({ title: 'Reset this PC', message, tone: 'warning', buttons: ['Reset', 'Cancel'] })
         if (answer !== 'Reset') return
         window.addEventListener('pagehide', clearAll)
+        await clearFiles()
         window.location.reload()
     }
 
@@ -112,10 +115,10 @@ const StoragePage = () => {
         <>
             <h3>Local Disk (C:)</h3>
             <div className={styles.meter}>
-                <i style={{ width: `${Math.min(100, (used / STORAGE_BYTES) * 100)}%` }} />
+                <i style={{ width: `${Math.min(100, (used / quota) * 100)}%` }} />
             </div>
             <p>
-                {formatSize(used)} used. Browsers usually allow about {formatSize(STORAGE_BYTES)} per site.
+                {formatSize(used)} used of {formatSize(quota)} this browser allows.
             </p>
             <h3>Recycle Bin</h3>
             <p>{formatSize(recycled)} in the Recycle Bin.</p>
@@ -194,14 +197,17 @@ const AboutPage = () => (
 
 const BackgroundPage = () => {
     const { settings, change } = useSettings()
+    const { setWallpaper } = useFileActions()
+    const wallpaper = useWallpaper()
     const { fs } = useFiles()
     const own = Object.values(fs)
         .filter((node) => isImage(node) && !isInside(fs, node.id, RECYCLE))
         .map((node) => node.content)
+    const current = settings.wallpaper === WALLPAPER_COPY ? fs[WALLPAPER_COPY]?.content : settings.wallpaper
     const pictures = Array.from(new Set([...WALLPAPERS, ...own]))
     return (
         <>
-            <div className={styles.preview} style={wallpaperStyle(settings)}>
+            <div className={styles.preview} style={wallpaper}>
                 <div>Sample text</div>
                 <span />
             </div>
@@ -211,9 +217,9 @@ const BackgroundPage = () => {
                     <button
                         key={picture}
                         aria-label={`Picture ${index + 1}`}
-                        aria-pressed={settings.wallpaper === picture}
+                        aria-pressed={current === picture}
                         style={{ backgroundImage: `url("${asset(picture)}")` }}
-                        onClick={() => change({ wallpaper: picture })}
+                        onClick={() => setWallpaper(picture)}
                     />
                 ))}
             </div>

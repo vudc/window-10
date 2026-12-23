@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { asset } from '../lib/asset'
-import { DOCUMENTS, DRIVE, FsNode, isImage, PICTURES, RECYCLE, ROOT, DESKTOP } from '../lib/file-system'
+import { DOCUMENTS, DRIVE, FsNode, isImage, isMedia, isVideo, PICTURES, RECYCLE, ROOT, DESKTOP } from '../lib/file-system'
 
 const IMAGES: Record<string, string> = {
     folder: '/assets/icons/folder_win10.png',
@@ -72,6 +72,14 @@ const DRAWINGS: Record<string, ReactNode> = {
             <path d="M11 39V28h26v11h-7v-5H18v5z" fill="#2f9be0" />
         </>
     ),
+    'media-player': (
+        <>
+            <circle cx="24" cy="24" r="21" fill="#f7630c" />
+            <path d="M19 14l17 10-17 10z" fill="#fff" />
+        </>
+    ),
+    'audio-file': page(<path d="M20 34V20l11-3v14M20 34a3.5 3.5 0 1 1-1-3M31 31a3.5 3.5 0 1 1-1-3" fill="none" stroke="#e64a19" strokeWidth="2.5" />),
+    'video-file': page(<path d="M14 19h20v15H14zM21 22.5v8l7-4z" fill="none" stroke="#7b1fa2" strokeWidth="2.5" />),
     minesweeper: (
         <>
             <rect x="4" y="4" width="40" height="40" fill="#bfc5cb" />
@@ -201,7 +209,8 @@ export const NodeIcon = ({ node, size = 32 }: { node: FsNode; size?: number }) =
             </span>
         )
     }
-    return <AppIcon name={isImage(node) ? 'picture-file' : 'text-file'} size={size} />
+    const kind = isImage(node) ? 'picture-file' : isVideo(node) ? 'video-file' : isMedia(node) ? 'audio-file' : 'text-file'
+    return <AppIcon name={kind} size={size} />
 }
 
 export default AppIcon

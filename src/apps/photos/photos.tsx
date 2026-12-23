@@ -4,7 +4,6 @@ import { asset } from '../../lib/asset'
 import { isImage, isInside, RECYCLE } from '../../lib/file-system'
 import { AppProps } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
-import { useSettings } from '../../system/settings-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
 import { useRestorePayload, useWindowsApi, useWindowTitle } from '../../system/windows-context'
@@ -14,7 +13,6 @@ const ZOOM = { min: 0.25, max: 6, step: 1.25 }
 
 const Photos = ({ windowId, payload }: AppProps) => {
     const { fs } = useFiles()
-    const { change } = useSettings()
     const { notify } = useShell()
     const { launch } = useWindowsApi()
     const actions = useFileActions()
@@ -43,7 +41,7 @@ const Photos = ({ windowId, payload }: AppProps) => {
     }
 
     const setBackground = () => {
-        change({ wallpaper: photo.content })
+        actions.setWallpaper(photo.content)
         notify({ appId: 'photos', title: 'Background changed', body: `${photo.name} is now your desktop background.` })
     }
 
