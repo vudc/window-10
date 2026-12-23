@@ -24,16 +24,59 @@ export const readFiles = async (): Promise<FileSystem | null> => {
     return nodes.length ? Object.fromEntries(nodes.map((node) => [node.id, node])) : null
 }
 
-export const writeChanges = async (previous: FileSystem, next: FileSystem) => {
-    const database = await connect()
-    const transaction = database.transaction(STORE, 'readwrite')
-    const store = transaction.objectStore(STORE)
-    Object.keys(next).forEach((id) => next[id] !== previous[id] && store.put(next[id]))
-    Object.keys(previous).forEach((id) => !next[id] && store.delete(id))
-    return new Promise<void>((resolve, reject) => {
+type Change = (store: IDBObjectStore) => void
+
+const commit = (database: IDBDatabase, changes: Change[]) =>
+    new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction(STORE, 'readwrite')
         transaction.oncomplete = () => resolve()
         transaction.onabort = () => reject(transaction.error)
+        changes.forEach((change) => change(transaction.objectStore(STORE)))
     })
+
+export const writeChanges = async (previous: FileSystem, next: FileSystem): Promise<FileSystem> => {
+    const database = await connect()
+    const removed = Object.keys(previous).filter((id) => !next[id])
+    const changed = Object.keys(next).filter((id) => next[id] !== previous[id])
+    const remove =
+        (id: string): Change =>
+        (store) =>
+            store.delete(id)
+    const put =
+        (id: string): Change =>
+        (store) =>
+            store.put(next[id])
+    try {
+        await commit(database, [...removed.map(remove), ...changed.map(put)])
+        return next
+    } catch {
+        return writeOneByOne(database, previous, next, removed, changed, remove, put)
+    }
+}
+
+const writeOneByOne = async (
+    database: IDBDatabase,
+    previous: FileSystem,
+    next: FileSystem,
+    removed: string[],
+    changed: string[],
+    remove: (id: string) => Change,
+    put: (id: string) => Change
+) => {
+    const written = { ...previous }
+    for (const id of removed) {
+        await commit(database, [remove(id)]).then(
+            () => delete written[id],
+            () => undefined
+        )
+    }
+    for (const id of changed) {
+        await commit(database, [put(id)]).then(
+            () => (written[id] = next[id]),
+            () => undefined
+        )
+    }
+    return written
 }
 
 export const clearFiles = async () => {

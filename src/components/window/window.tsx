@@ -7,6 +7,7 @@ import { MenuItem, useShell } from '../../system/shell-context'
 import { useWindowsApi, useWorkArea } from '../../system/windows-context'
 import AppIcon from '../app-icon'
 import Glyph from '../glyph'
+import CrashGuard from './crash-guard'
 import styles from './window.module.scss'
 
 const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
@@ -32,7 +33,7 @@ interface WindowProps {
 const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
     const { id, appId, title, mode, minimized, closing, z, payload } = state
     const { dispatch, requestClose } = useWindowsApi()
-    const { openMenu, closeFlyout } = useShell()
+    const { openMenu, closeFlyout, flyout, phase } = useShell()
     const { settings } = useSettings()
     const area = useWorkArea()
     const app = appById(appId)
@@ -47,7 +48,7 @@ const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
     const preview = snap && boundsFor(snap, state.rect, area)
 
     useEffect(() => {
-        if (!active) return
+        if (!active || flyout || phase !== 'desktop') return
         const element = root.current
         const focusApp = () => {
             const target = element.querySelector<HTMLElement>('[data-autofocus]')
@@ -61,7 +62,7 @@ const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
         })
         observer.observe(element, { childList: true, subtree: true })
         return () => observer.disconnect()
-    }, [active])
+    }, [active, flyout, phase])
 
     const beginGesture = (event: PointerEvent<HTMLElement>, edge: string | null) => {
         if (event.button !== 0 || (event.target as HTMLElement).closest('button')) return
@@ -136,7 +137,14 @@ const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
     }
 
     const toggleMaximize = () => resizable && dispatch({ type: 'toggle-maximize', id })
-    const content = useMemo(() => <App windowId={id} payload={payload} />, [App, id, payload])
+    const content = useMemo(
+        () => (
+            <CrashGuard>
+                <App windowId={id} payload={payload} />
+            </CrashGuard>
+        ),
+        [App, id, payload]
+    )
     const gestureProps = { onPointerMove: continueGesture, onPointerUp: endGesture, onPointerCancel: cancelGesture }
 
     return (
@@ -188,6 +196,7 @@ const Window = ({ state, active, away, slot, desktops }: WindowProps) => {
                 <div
                     className={styles['title-bar']}
                     data-title-bar
+                    onMouseDown={(event) => event.preventDefault()}
                     onPointerDown={(event) => beginGesture(event, null)}
                     onDoubleClick={(event) => !(event.target as HTMLElement).closest('button') && toggleMaximize()}
                     onContextMenu={openSystemMenu}

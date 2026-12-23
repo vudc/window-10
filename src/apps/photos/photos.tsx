@@ -1,4 +1,4 @@
-import { KeyboardEvent, useMemo, useState } from 'react'
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import Glyph from '../../components/glyph'
 import { asset } from '../../lib/asset'
 import { isImage, isInside, RECYCLE } from '../../lib/file-system'
@@ -17,14 +17,20 @@ const Photos = ({ windowId, payload }: AppProps) => {
     const { launch } = useWindowsApi()
     const actions = useFileActions()
     const [currentId, setCurrentId] = useState(payload.nodeId ?? null)
+    const root = useRef<HTMLDivElement>(null)
     const [zoom, setZoom] = useState(1)
     const [turns, setTurns] = useState(0)
 
     const images = useMemo(() => Object.values(fs).filter((node) => isImage(node) && !isInside(fs, node.id, RECYCLE)), [fs])
     const index = images.findIndex((node) => node.id === currentId)
     const photo = images[index]
+    const viewing = Boolean(photo)
     useWindowTitle(windowId, photo ? `Photos - ${photo.name}` : 'Photos')
     useRestorePayload(windowId, photo ? { nodeId: photo.id } : {})
+
+    useEffect(() => {
+        if (document.activeElement === document.body) root.current.focus()
+    }, [viewing])
 
     const show = (id: string | null) => {
         setCurrentId(id)
@@ -60,7 +66,7 @@ const Photos = ({ windowId, payload }: AppProps) => {
 
     if (!photo) {
         return (
-            <div className={styles.photos} tabIndex={-1} data-autofocus>
+            <div ref={root} className={styles.photos} tabIndex={-1} data-autofocus>
                 <h1>Collection</h1>
                 {images.length === 0 && <p className={styles.empty}>No pictures yet. Draw one in Paint!</p>}
                 <div className={styles.gallery}>
@@ -75,7 +81,7 @@ const Photos = ({ windowId, payload }: AppProps) => {
     }
 
     return (
-        <div className={styles.photos} tabIndex={-1} data-autofocus onKeyDown={onKeyDown}>
+        <div ref={root} className={styles.photos} tabIndex={-1} data-autofocus onKeyDown={onKeyDown}>
             <div className={styles.toolbar}>
                 <button onClick={() => show(null)}>
                     <Glyph name="back" /> All photos

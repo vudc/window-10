@@ -31,7 +31,7 @@ const Notepad = ({ windowId, payload }: AppProps) => {
     const [replacement, setReplacement] = useState('')
 
     const dirty = text !== saved
-    const { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard } = useDocumentFile({
+    const { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard, prepareOpen } = useDocumentFile({
         windowId,
         appName: 'Notepad',
         initialId: payload.nodeId,
@@ -228,8 +228,8 @@ const Notepad = ({ windowId, payload }: AppProps) => {
                     extension="txt"
                     accept={isText}
                     onOpen={async (node) => {
-                        setDialog(null)
-                        if (await confirmDiscard()) reset(node.content, node.id)
+                        const fresh = await prepareOpen(node.id)
+                        if (fresh) reset(fresh.content, fresh.id)
                     }}
                     onSave={saveAs}
                     onCancel={cancelDialog}

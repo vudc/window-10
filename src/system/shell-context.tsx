@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { playSound } from '../lib/sound'
+import { isSignedIn, setSignedIn } from '../lib/storage'
 import { useSettings } from './settings-context'
 
 export type Phase = 'boot' | 'lock' | 'desktop' | 'restarting' | 'shutting-down' | 'off'
@@ -64,7 +65,6 @@ interface ShellApi {
     answer: (id: number, button: string | null) => void
 }
 
-const SESSION_KEY = 'window-10:signed-in'
 const MAX_NOTIFICATIONS = 30
 
 const ShellContext = createContext<ShellApi>(null)
@@ -75,7 +75,7 @@ export const ShellProvider = ({ children }: { children: ReactNode }) => {
     settingsRef.current = settings
     const sequence = useRef(0)
 
-    const [phase, setPhase] = useState<Phase>(() => (sessionStorage.getItem(SESSION_KEY) ? 'desktop' : 'boot'))
+    const [phase, setPhase] = useState<Phase>(() => (isSignedIn() ? 'desktop' : 'boot'))
     const [flyout, setFlyout] = useState<Flyout | null>(null)
     const [menu, setMenu] = useState<MenuState | null>(null)
     const [notifications, setNotifications] = useState<Notification[]>([])
@@ -83,8 +83,7 @@ export const ShellProvider = ({ children }: { children: ReactNode }) => {
     const [dialogs, setDialogs] = useState<PendingDialog[]>([])
 
     useEffect(() => {
-        if (phase === 'desktop') sessionStorage.setItem(SESSION_KEY, '1')
-        else sessionStorage.removeItem(SESSION_KEY)
+        setSignedIn(phase === 'desktop')
         if (phase !== 'desktop') {
             setFlyout(null)
             setMenu(null)

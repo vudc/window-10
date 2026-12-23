@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { createNode, newId, writeFile } from '../../lib/file-system'
+import { createNode, isInside, newId, RECYCLE, writeFile } from '../../lib/file-system'
 import { useFiles } from '../../system/files-context'
 import { useShell } from '../../system/shell-context'
 import { useFileActions } from '../../system/use-file-actions'
@@ -10,7 +10,7 @@ interface DocumentOptions {
     appName: string
     initialId?: string
     dirty: boolean
-    read: () => string
+    read: (fileName: string) => string
     onSaved: (content: string) => void
 }
 
@@ -34,8 +34,8 @@ export const useDocumentFile = ({ windowId, appName, initialId, dirty, read, onS
     }, [])
 
     const store = useCallback(
-        (id: string, write: (content: string) => Parameters<typeof apply>[0]) => {
-            const content = latest.current.read()
+        (id: string, fileName: string, write: (content: string) => Parameters<typeof apply>[0]) => {
+            const content = latest.current.read(fileName)
             const saved = attempt(() => apply(write(content)))
             if (saved) {
                 setFileId(id)
@@ -47,7 +47,9 @@ export const useDocumentFile = ({ windowId, appName, initialId, dirty, read, onS
     )
 
     const save = useCallback(() => {
-        if (current()[fileId]) store(fileId, (content) => (next) => writeFile(next, fileId, content))
+        const target = current()[fileId]
+        if (target && !isInside(current(), fileId, RECYCLE))
+            store(fileId, target.name, (content) => (next) => writeFile(next, fileId, content))
         else setDialog('save')
     }, [current, fileId, store])
 
@@ -56,6 +58,7 @@ export const useDocumentFile = ({ windowId, appName, initialId, dirty, read, onS
         setDialog(null)
         store(
             id,
+            fileName,
             (content) => (next) =>
                 existingId ? writeFile(next, id, content) : createNode(next, { id, parentId, name: fileName, type: 'file', content })
         )
@@ -78,5 +81,10 @@ export const useDocumentFile = ({ windowId, appName, initialId, dirty, read, onS
     }, [appName, ask, dirty, name, save])
     useCloseGuard(windowId, dirty ? confirmDiscard : null)
 
-    return { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard }
+    const prepareOpen = async (id: string) => {
+        setDialog(null)
+        return (await confirmDiscard()) ? current()[id] ?? null : null
+    }
+
+    return { prepareOpen, file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard }
 }

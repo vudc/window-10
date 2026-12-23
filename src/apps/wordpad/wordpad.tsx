@@ -1,5 +1,6 @@
 import { ClipboardEvent, KeyboardEvent, MouseEvent, useEffect, useRef, useState } from 'react'
 import Glyph from '../../components/glyph'
+import { isEncoded } from '../../lib/asset'
 import { DOCUMENTS, extensionOf, FsNode } from '../../lib/file-system'
 import { sanitizeHtml } from '../../lib/sanitize-html'
 import { AppProps } from '../../system/apps'
@@ -29,8 +30,7 @@ const SIZES = [
     { value: '6', label: 'Huge' }
 ]
 
-const isDocument = (node: FsNode) =>
-    node.type === 'file' && ['doc', 'txt'].includes(extensionOf(node.name)) && !node.content.startsWith('data:')
+const isDocument = (node: FsNode) => node.type === 'file' && ['doc', 'txt'].includes(extensionOf(node.name)) && !isEncoded(node.content)
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')
 const htmlOf = (node?: FsNode) => {
@@ -45,12 +45,12 @@ const WordPad = ({ windowId, payload }: AppProps) => {
     const [dirty, setDirty] = useState(false)
     const [active, setActive] = useState<string[]>([])
     const opened = fs[payload.nodeId]
-    const { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard } = useDocumentFile({
+    const { file, name, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard, prepareOpen } = useDocumentFile({
         windowId,
         appName: 'WordPad',
-        initialId: opened && extensionOf(opened.name) === 'doc' ? opened.id : undefined,
+        initialId: opened && isDocument(opened) ? opened.id : undefined,
         dirty,
-        read: () => sanitizeHtml(page.current.innerHTML),
+        read: (fileName) => (extensionOf(fileName) === 'txt' ? page.current.innerText : sanitizeHtml(page.current.innerHTML)),
         onSaved: () => setDirty(false)
     })
     useWindowTitle(windowId, `${dirty ? '*' : ''}${name} - WordPad`)
@@ -200,8 +200,8 @@ const WordPad = ({ windowId, payload }: AppProps) => {
                     extension="doc"
                     accept={isDocument}
                     onOpen={async (node) => {
-                        setDialog(null)
-                        if (await confirmDiscard()) show(htmlOf(node), extensionOf(node.name) === 'doc' ? node.id : null)
+                        const fresh = await prepareOpen(node.id)
+                        if (fresh) show(htmlOf(fresh), fresh.id)
                     }}
                     onSave={saveAs}
                     onCancel={cancelDialog}

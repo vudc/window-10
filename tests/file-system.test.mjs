@@ -71,3 +71,20 @@ test('paths round trip and resolve relative segments', () => {
     assert.equal(files.resolvePath(base, 'c:/users').id, 'users')
     assert.equal(files.resolvePath(base, 'C:\\nope'), null)
 })
+
+test('a selection holding a folder and its contents counts the folder once', () => {
+    const fs = add(add(base, 'dir', 'documents', 'Report', 'folder'), 'leaf', 'dir', 'report.txt')
+    const ids = files.withoutNested(fs, ['dir', 'leaf', 'gone'])
+    assert.deepEqual(ids, ['dir'])
+    const restored = files.restoreNode(ids.reduce(files.recycleNode, fs), 'dir')
+    assert.equal(restored.leaf.parentId, 'dir')
+})
+
+test('a restored file gets its own name back', () => {
+    let fs = add(add(base, 'a', 'documents', 'same.txt'), 'b', 'music', 'same.txt')
+    fs = files.recycleNode(files.recycleNode(fs, 'a'), 'b')
+    assert.notEqual(fs.a.name, fs.b.name)
+    fs = files.restoreNode(fs, 'b')
+    assert.equal(fs.b.name, 'same.txt')
+    assert.equal(fs.b.restoreName, undefined)
+})

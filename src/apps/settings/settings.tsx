@@ -10,7 +10,7 @@ const SettingsApp = ({ windowId, payload }: AppProps) => {
     const [sectionId, setSectionId] = useState(payload.section ?? SETTINGS_SECTIONS[0].id)
     const [query, setQuery] = useState('')
     useRestorePayload(windowId, { section: sectionId })
-    const section = SETTINGS_SECTIONS.find((item) => item.id === sectionId)
+    const section = SETTINGS_SECTIONS.find((item) => item.id === sectionId) ?? SETTINGS_SECTIONS[0]
     const Page = PAGES[section.id]
     const visible = SETTINGS_SECTIONS.filter(({ title, group }) => `${title} ${group}`.toLowerCase().includes(query.trim().toLowerCase()))
 

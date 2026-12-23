@@ -40,3 +40,8 @@ test('a sibling folder sharing a name prefix can still be removed', () => {
 test('unknown commands, including inherited property names, are reported', () => {
     assert.match(session('constructor').output, /not recognized/)
 })
+
+test('a redirect sign inside quotes is only text', () => {
+    assert.equal(session('echo "1 > 2"').output, '"1 > 2"')
+    assert.equal(session('echo "1 > 2" > "my file.txt"', 'type "my file.txt"').output, '"1 > 2"\n')
+})

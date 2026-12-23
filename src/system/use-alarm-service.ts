@@ -8,7 +8,9 @@ import { useShell } from './shell-context'
 const CHECK_MS = 500
 
 export const useAlarmService = () => {
-    const { ask, notify } = useShell()
+    const { ask, notify, phase } = useShell()
+    const awake = useRef(false)
+    awake.current = phase === 'desktop' || phase === 'lock'
     const { settings } = useSettings()
     const volume = useRef(0)
     volume.current = settings.muted ? 0 : settings.volume
@@ -24,6 +26,7 @@ export const useAlarmService = () => {
         }
 
         const check = () => {
+            if (!awake.current) return
             const now = new Date()
             const due = dueAlarms(alarmStore.get(), previous, now)
             previous = now

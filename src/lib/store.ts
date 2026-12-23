@@ -1,18 +1,25 @@
 import { useSyncExternalStore } from 'react'
-import { load, save } from './storage'
+import { load, onExternalChange, save } from './storage'
 
 export const createStore = <T>(key: string, initial: T) => {
     let value: T | undefined
     const listeners = new Set<() => void>()
+    const announce = () => listeners.forEach((listener) => listener())
 
     const get = () => {
-        if (value === undefined) value = load<T>(key) ?? initial
+        if (value === undefined) {
+            value = load<T>(key) ?? initial
+            onExternalChange(key, () => {
+                value = load<T>(key) ?? initial
+                announce()
+            })
+        }
         return value
     }
     const set = (update: (current: T) => T) => {
         value = update(get())
         save(key, value)
-        listeners.forEach((listener) => listener())
+        announce()
     }
     const subscribe = (listener: () => void) => {
         listeners.add(listener)

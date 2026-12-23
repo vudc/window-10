@@ -187,7 +187,7 @@ const Explorer = ({ windowId, payload }: AppProps) => {
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-        const inField = (event.target as HTMLElement).closest('input')
+        const inField = (event.target as HTMLElement).closest('input, button')
         const opensFolder = event.key === 'Enter' && selected.length === 1 && fs[selected[0]].type === 'folder'
         if (!inField && opensFolder && !inRecycleBin) return navigate(selected[0])
         if (!inField && event.key === 'Backspace') return travel(-1)

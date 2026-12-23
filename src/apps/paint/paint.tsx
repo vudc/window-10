@@ -64,7 +64,7 @@ const Paint = ({ windowId, payload }: AppProps) => {
     const [pointer, setPointer] = useState<Point | null>(null)
     const [dimensions, setDimensions] = useState(CANVAS)
 
-    const { file, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard } = useDocumentFile({
+    const { file, dialog, setDialog, setFileId, save, saveAs, cancelDialog, confirmDiscard, prepareOpen } = useDocumentFile({
         windowId,
         appName: 'Paint',
         dirty,
@@ -119,7 +119,7 @@ const Paint = ({ windowId, payload }: AppProps) => {
                 const scale = Math.min(1, MAX_IMAGE / Math.max(image.width, image.height))
                 blank(Math.round(image.width * scale), Math.round(image.height * scale))
                 canvas.current.getContext('2d').drawImage(image, 0, 0, canvas.current.width, canvas.current.height)
-                setFileId(isRaster(node) ? node.id : null)
+                setFileId(isRaster(node) && scale === 1 ? node.id : null)
                 setSuggested(node.name.replace(/\.\w+$/, '.png'))
             }
             image.onerror = () => ask({ title: 'Paint', message: `Paint cannot read ${node.name}.`, tone: 'error' })
@@ -422,8 +422,8 @@ const Paint = ({ windowId, payload }: AppProps) => {
                     extension="png"
                     accept={isImage}
                     onOpen={async (node) => {
-                        setDialog(null)
-                        if (await confirmDiscard()) openNode(node)
+                        const fresh = await prepareOpen(node.id)
+                        if (fresh) openNode(fresh)
                     }}
                     onSave={saveAs}
                     onCancel={cancelDialog}

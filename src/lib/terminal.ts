@@ -136,7 +136,7 @@ const transfer =
     }
 
 const echo = ({ fs, cwd, rest }: Context) => {
-    const redirect = rest.match(/^(.*?)\s*(>>?)\s*(\S.*)$/)
+    const redirect = rest.match(/^((?:[^">]|"[^"]*")*?)\s*(>>?)\s*(\S.*)$/)
     if (!redirect) return { output: rest || 'ECHO is on.' }
     const [, text, mode, target] = redirect
     const path = target.replace(/^"|"$/g, '')

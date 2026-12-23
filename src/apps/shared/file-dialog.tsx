@@ -2,7 +2,7 @@ import cn from 'classnames'
 import { KeyboardEvent, useState } from 'react'
 import { NodeIcon } from '../../components/app-icon'
 import Glyph from '../../components/glyph'
-import { childrenOf, extensionOf, findChild, FsNode, pathOf, RECYCLE, ROOT } from '../../lib/file-system'
+import { childrenOf, extensionOf, findChild, FsNode, isInside, pathOf, RECYCLE, ROOT } from '../../lib/file-system'
 import { useFiles } from '../../system/files-context'
 import { useShell } from '../../system/shell-context'
 import styles from './shared.module.scss'
@@ -21,7 +21,8 @@ interface FileDialogProps {
 const FileDialog = ({ mode, folderId, accept, fileName = '', extension, onOpen, onSave, onCancel }: FileDialogProps) => {
     const { fs } = useFiles()
     const { ask } = useShell()
-    const [folder, setFolder] = useState(fs[folderId] && folderId !== RECYCLE ? folderId : ROOT)
+    const [requested, setFolder] = useState(folderId)
+    const folder = fs[requested] && !isInside(fs, requested, RECYCLE) ? requested : ROOT
     const [name, setName] = useState(fileName)
     const items = childrenOf(fs, folder).filter((node) => node.type === 'folder' || accept(node))
     const parent = fs[folder].parentId

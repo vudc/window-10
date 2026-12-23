@@ -15,6 +15,7 @@ import { load, save } from '../lib/storage'
 import {
     initialWindows,
     SavedSession,
+    SavedWindow,
     saveSession,
     Size,
     WindowAction,
@@ -46,10 +47,13 @@ const WindowsStateContext = createContext<WindowsState>(null)
 const WindowsApiContext = createContext<WindowsApi>(null)
 const AreaContext = createContext<Size>(null)
 
+const isUsable = ({ appId, rect, payload }: SavedWindow) =>
+    Boolean(appById(appId) && payload && rect) && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite)
+
 const restoreSession = (empty: WindowsState) => {
     const session = load<SavedSession>('session')
     if (!session?.windows || !session.desktops?.includes(session.desktopId)) return empty
-    const windows = session.windows.filter((w) => appById(w.appId) && session.desktops.includes(w.desktopId))
+    const windows = session.windows.filter((w) => isUsable(w) && session.desktops.includes(w.desktopId))
     return windowsReducer(empty, { type: 'restore-session', session: { ...session, windows } })
 }
 

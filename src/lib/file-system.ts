@@ -8,6 +8,7 @@ export interface FsNode {
     size?: number
     system?: boolean
     restoreTo?: string
+    restoreName?: string
 }
 
 export type FileSystem = Record<string, FsNode>
@@ -117,6 +118,9 @@ export const ancestorsOf = (fs: FileSystem, id: string): FsNode[] => {
 
 export const isInside = (fs: FileSystem, id: string, folderId: string) => ancestorsOf(fs, id).some((node) => node.id === folderId)
 
+export const withoutNested = (fs: FileSystem, ids: string[]) =>
+    ids.filter((id) => fs[id] && !ids.some((other) => other !== id && isInside(fs, id, other)))
+
 export const pathOf = (fs: FileSystem, id: string) => {
     if (id === ROOT || id === RECYCLE) return fs[id].name
     const names = ancestorsOf(fs, id).map((node) => (node.id === DRIVE ? 'C:' : node.name))
@@ -203,7 +207,7 @@ export const moveNode = (fs: FileSystem, id: string, parentId: string): FileSyst
     const node = fs[id]
     if (node.parentId === parentId) return fs
     if (parentId === RECYCLE) return recycleNode(fs, id)
-    const { restoreTo, ...rest } = node
+    const { restoreTo, restoreName, ...rest } = node
     return { ...fs, [id]: { ...rest, parentId, name: uniqueName(fs, parentId, node.name, node.type) } }
 }
 
@@ -214,7 +218,7 @@ export const copyNode = (fs: FileSystem, id: string, parentId: string, now = Dat
     if (isInside(fs, parentId, id)) throw new FsError('The destination folder is a subfolder of the source folder.')
     const next = { ...fs }
     const clone = (source: FsNode, target: string, name: string) => {
-        const { system, restoreTo, ...rest } = source
+        const { system, restoreTo, restoreName, ...rest } = source
         const cloneId = newId()
         next[cloneId] = { ...rest, id: cloneId, parentId: target, name, modified: now }
         childrenOf(fs, source.id).forEach((child) => clone(child, cloneId, child.name))
@@ -230,7 +234,8 @@ export const recycleNode = (fs: FileSystem, id: string): FileSystem => {
     assertEditable(fs, id)
     if (isInside(fs, id, RECYCLE)) return purgeNode(fs, id)
     const node = fs[id]
-    return { ...fs, [id]: { ...node, parentId: RECYCLE, restoreTo: node.parentId, name: uniqueName(fs, RECYCLE, node.name, node.type) } }
+    const name = uniqueName(fs, RECYCLE, node.name, node.type)
+    return { ...fs, [id]: { ...node, name, parentId: RECYCLE, restoreTo: node.parentId, restoreName: node.name } }
 }
 
 export const restoreNode = (fs: FileSystem, id: string): FileSystem => {
@@ -238,7 +243,8 @@ export const restoreNode = (fs: FileSystem, id: string): FileSystem => {
     if (!node || node.parentId !== RECYCLE) throw new FsError('This item is not in the Recycle Bin.')
     const original = fs[node.restoreTo]
     const target = original && !isInside(fs, original.id, RECYCLE) ? original.id : DESKTOP
-    return moveNode(fs, id, target)
+    const restored = moveNode(fs, id, target)
+    return { ...restored, [id]: { ...restored[id], name: uniqueName(fs, target, node.restoreName ?? node.name, node.type) } }
 }
 
 export const purgeNode = (fs: FileSystem, id: string): FileSystem => {

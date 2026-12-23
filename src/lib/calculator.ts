@@ -2,10 +2,12 @@ export type Operator = '+' | '-' | '×' | '÷'
 
 export interface CalculatorState {
     display: string
+    value: number
     expression: string
     accumulator: number | null
     operator: Operator | null
     repeat: { operator: Operator; operand: number } | null
+    awaiting: boolean
     fresh: boolean
     error: boolean
     memory: number | null
@@ -13,10 +15,12 @@ export interface CalculatorState {
 
 export const initialCalculator: CalculatorState = {
     display: '0',
+    value: 0,
     expression: '',
     accumulator: null,
     operator: null,
     repeat: null,
+    awaiting: false,
     fresh: true,
     error: false,
     memory: null
@@ -45,71 +49,73 @@ const fail = (state: CalculatorState, message: string): CalculatorState => ({
 
 const failureFor = (operator: Operator, right: number) => (operator === '÷' && right === 0 ? 'Cannot divide by zero' : 'Overflow')
 
+const pendingText = ({ operator, accumulator }: CalculatorState) => (operator ? `${formatNumber(accumulator)} ${operator} ` : '')
+
+const show = (state: CalculatorState, value: number, expression: string): CalculatorState => ({
+    ...state,
+    value,
+    expression,
+    display: formatNumber(value),
+    awaiting: false,
+    fresh: true
+})
+
+const type = (state: CalculatorState, display: string): CalculatorState => ({
+    ...state,
+    display,
+    value: Number(display),
+    awaiting: false,
+    fresh: false
+})
+
 const unary = (state: CalculatorState, label: string, apply: (value: number) => number, message: string): CalculatorState => {
-    const value = Number(state.display)
-    const result = apply(value)
+    const result = apply(state.value)
     if (!Number.isFinite(result)) return fail(state, message)
-    const pending = state.operator ? `${formatNumber(state.accumulator)} ${state.operator} ` : ''
-    return { ...state, display: formatNumber(result), expression: `${pending}${label}(${formatNumber(value)})`, fresh: true }
+    return show(state, result, `${pendingText(state)}${label}(${formatNumber(state.value)})`)
 }
 
 const enterDigit = (state: CalculatorState, digit: string): CalculatorState => {
-    if (state.fresh) {
-        const expression = state.operator ? `${formatNumber(state.accumulator)} ${state.operator}` : ''
-        return { ...state, display: digit === '.' ? '0.' : digit, expression, fresh: false }
-    }
+    if (state.fresh) return { ...type(state, digit === '.' ? '0.' : digit), expression: pendingText(state) }
     if (digit === '.' && state.display.includes('.')) return state
     if (state.display.replace(/\D/g, '').length >= MAX_DIGITS) return state
-    return { ...state, display: state.display === '0' && digit !== '.' ? digit : state.display + digit }
+    return type(state, state.display === '0' && digit !== '.' ? digit : state.display + digit)
 }
 
 const chooseOperator = (state: CalculatorState, operator: Operator): CalculatorState => {
-    const value = Number(state.display)
-    const awaitingOperand = state.operator && state.fresh && !state.expression.endsWith(')')
-    if (awaitingOperand) return { ...state, operator, expression: `${formatNumber(state.accumulator)} ${operator}` }
-    const accumulator = state.operator ? compute(state.accumulator, state.operator, value) : value
-    if (!Number.isFinite(accumulator)) return fail(state, failureFor(state.operator, value))
-    return {
-        ...state,
-        accumulator,
-        operator,
-        repeat: null,
-        display: formatNumber(accumulator),
-        expression: `${formatNumber(accumulator)} ${operator}`,
-        fresh: true
-    }
+    if (state.awaiting) return { ...state, operator, expression: `${formatNumber(state.accumulator)} ${operator}` }
+    const accumulator = state.operator ? compute(state.accumulator, state.operator, state.value) : state.value
+    if (!Number.isFinite(accumulator)) return fail(state, failureFor(state.operator, state.value))
+    const chosen = show(state, accumulator, `${formatNumber(accumulator)} ${operator}`)
+    return { ...chosen, accumulator, operator, repeat: null, awaiting: true }
 }
 
 const equals = (state: CalculatorState): CalculatorState => {
-    const value = Number(state.display)
     const repeated = !state.operator
-    if (repeated && !state.repeat) return { ...state, expression: `${formatNumber(value)} =`, fresh: true }
-    const left = repeated ? value : state.accumulator
+    if (repeated && !state.repeat) return show(state, state.value, `${formatNumber(state.value)} =`)
+    const left = repeated ? state.value : state.accumulator
     const operator = repeated ? state.repeat.operator : state.operator
-    const right = repeated ? state.repeat.operand : value
+    const right = repeated ? state.repeat.operand : state.value
     const result = compute(left, operator, right)
     if (!Number.isFinite(result)) return fail(state, failureFor(operator, right))
-    return {
-        ...state,
-        display: formatNumber(result),
-        expression: `${formatNumber(left)} ${operator} ${formatNumber(right)} =`,
-        operator: null,
-        repeat: { operator, operand: right },
-        fresh: true
-    }
+    const shown = show(state, result, `${formatNumber(left)} ${operator} ${formatNumber(right)} =`)
+    return { ...shown, operator: null, repeat: { operator, operand: right } }
 }
 
 const percent = (state: CalculatorState): CalculatorState => {
-    const value = Number(state.display)
     const base = state.operator === '+' || state.operator === '-' ? state.accumulator : 1
-    const result = state.operator ? (base * value) / 100 : 0
-    const pending = state.operator ? `${formatNumber(state.accumulator)} ${state.operator} ` : ''
-    return { ...state, display: formatNumber(result), expression: `${pending}(${formatNumber(result)})`, fresh: true }
+    const result = state.operator ? (base * state.value) / 100 : 0
+    return show(state, result, `${pendingText(state)}(${formatNumber(result)})`)
 }
 
 const negate = (state: CalculatorState): CalculatorState => {
-    if (Number(state.display) === 0) return state
-    return { ...state, display: state.display.startsWith('-') ? state.display.slice(1) : `-${state.display}` }
+    if (state.value === 0) return state
+    const display = state.display.startsWith('-') ? state.display.slice(1) : `-${state.display}`
+    return { ...state, display, value: -state.value, awaiting: false }
+}
+
+const backspace = (state: CalculatorState): CalculatorState => {
+    if (state.fresh) return state
+    return type(state, /^-?\d$/.test(state.display) ? '0' : state.display.slice(0, -1))
 }
 
 export const press = (state: CalculatorState, key: string): CalculatorState => {
@@ -126,9 +132,9 @@ export const press = (state: CalculatorState, key: string): CalculatorState => {
         case '=':
             return equals(state)
         case 'CE':
-            return { ...state, display: '0', fresh: false }
+            return type(state, '0')
         case '⌫':
-            return state.fresh ? state : { ...state, display: /^-?\d$/.test(state.display) ? '0' : state.display.slice(0, -1) }
+            return backspace(state)
         case '±':
             return negate(state)
         case '%':
@@ -142,13 +148,13 @@ export const press = (state: CalculatorState, key: string): CalculatorState => {
         case 'MC':
             return { ...state, memory: null }
         case 'MR':
-            return state.memory === null ? state : { ...enterDigit({ ...state, fresh: true }, '0'), display: formatNumber(state.memory) }
+            return state.memory === null ? state : show(state, state.memory, pendingText(state))
         case 'M+':
-            return { ...state, memory: (state.memory ?? 0) + Number(state.display), fresh: true }
+            return { ...state, memory: (state.memory ?? 0) + state.value, fresh: true }
         case 'M-':
-            return { ...state, memory: (state.memory ?? 0) - Number(state.display), fresh: true }
+            return { ...state, memory: (state.memory ?? 0) - state.value, fresh: true }
         case 'MS':
-            return { ...state, memory: Number(state.display), fresh: true }
+            return { ...state, memory: state.value, fresh: true }
         default:
             return state
     }

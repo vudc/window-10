@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { regressions } from './regressions.mjs'
 import { scenarios } from './scenarios.mjs'
 
 const PORT = process.env.E2E_PORT ?? '4517'
@@ -93,7 +94,7 @@ const startServer = async () => {
 
 mkdirSync(SCREENSHOTS, { recursive: true })
 const filters = process.argv.slice(2)
-const queue = scenarios.filter(([name]) => !filters.length || filters.some((filter) => name.includes(filter)))
+const queue = [...regressions, ...scenarios].filter(([name]) => !filters.length || filters.some((filter) => name.includes(filter)))
 const server = await startServer()
 try {
     const browser = await chromium.launch({ channel: 'chrome' })

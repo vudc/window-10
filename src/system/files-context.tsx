@@ -58,7 +58,7 @@ interface LoadedFilesProps {
 }
 
 const LoadedFiles = ({ children, stored, fs: initialFs, failed }: LoadedFilesProps) => {
-    const { notify } = useShell()
+    const { ask } = useShell()
     const [fs, setFs] = useState(initialFs)
     const latest = useRef(fs)
     const persisted = useRef(stored)
@@ -75,12 +75,12 @@ const LoadedFiles = ({ children, stored, fs: initialFs, failed }: LoadedFilesPro
     }, [])
 
     const warn = useCallback(
-        (body: string) => {
+        (message: string) => {
             if (warned.current) return
             warned.current = true
-            notify({ appId: 'explorer', title: 'Your files are not being saved', body })
+            ask({ title: 'Your files are not being saved', message, tone: 'warning' })
         },
-        [notify]
+        [ask]
     )
 
     useEffect(() => {
@@ -91,20 +91,28 @@ const LoadedFiles = ({ children, stored, fs: initialFs, failed }: LoadedFilesPro
         const flush = async () => {
             if (saving.current) return
             saving.current = true
-            try {
-                while (persisted.current !== latest.current) {
-                    const target = latest.current
-                    await writeChanges(persisted.current, target)
-                    persisted.current = target
-                }
-                warned.current = false
-            } catch {
-                warn('The browser has no room left. Delete some large files, or recent changes will be lost.')
-            }
+            let target: FileSystem
+            do {
+                target = latest.current
+                persisted.current = await writeChanges(persisted.current, target).catch(() => persisted.current)
+            } while (target !== latest.current)
             saving.current = false
+            if (persisted.current === target) warned.current = false
+            else warn('The browser has no room left for some files. Delete large files, or your latest changes will be lost.')
         }
         flush()
     }, [fs, failed, warn])
+
+    useEffect(() => {
+        const warnUnsaved = (event: BeforeUnloadEvent) => {
+            const unsaved = failed ? latest.current !== initialFs : persisted.current !== latest.current
+            if (!unsaved) return
+            event.preventDefault()
+            event.returnValue = ''
+        }
+        window.addEventListener('beforeunload', warnUnsaved)
+        return () => window.removeEventListener('beforeunload', warnUnsaved)
+    }, [failed, initialFs])
 
     const api = useMemo(
         () => ({ fs, current, apply, clipboard, setClipboard, renaming, setRenaming }),

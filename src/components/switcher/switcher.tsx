@@ -7,19 +7,21 @@ import styles from './switcher.module.scss'
 
 const Switcher = () => {
     const { phase, dialogs, toggleFlyout } = useShell()
-    const { desktops, desktopId } = useWindows()
+    const { desktops, desktopId, activeId } = useWindows()
     const { dispatch, launch } = useWindowsApi()
     const windows = useDesktopWindows()
     const [choice, setChoice] = useState<{ ids: string[]; index: number } | null>(null)
-    const latest = useRef({ windows, desktops, desktopId, choice, enabled: true })
-    latest.current = { windows, desktops, desktopId, choice, enabled: phase === 'desktop' && dialogs.length === 0 }
+    const latest = useRef({ activeId, windows, desktops, desktopId, choice, enabled: true })
+    latest.current = { activeId, windows, desktops, desktopId, choice, enabled: phase === 'desktop' && dialogs.length === 0 }
 
     useEffect(() => {
         const cycle = (backwards: boolean) => {
             const current = latest.current.choice
-            const ids = current?.ids ?? [...latest.current.windows].sort((a, b) => b.z - a.z).map((w) => w.id)
+            const ids =
+                current?.ids ??
+                [...latest.current.windows].sort((a, b) => Number(a.minimized) - Number(b.minimized) || b.z - a.z).map((w) => w.id)
             if (!ids.length) return
-            const next = (current?.index ?? 0) + (backwards ? -1 : 1)
+            const next = (current?.index ?? (latest.current.activeId ? 0 : -1)) + (backwards ? -1 : 1)
             setChoice({ ids, index: (next + ids.length) % ids.length })
         }
 
@@ -39,7 +41,7 @@ const Switcher = () => {
         }
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (!latest.current.enabled || !event.ctrlKey) return
+            if (!latest.current.enabled || !event.ctrlKey || event.getModifierState('AltGraph')) return
             const run = event.altKey ? shortcuts[event.code] : event.code === 'Backquote' ? () => cycle(event.shiftKey) : null
             if (!run) return
             event.preventDefault()

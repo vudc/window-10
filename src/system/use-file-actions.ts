@@ -9,6 +9,8 @@ import {
     FsError,
     FsNode,
     isImage,
+    isInside,
+    isMedia,
     moveNode,
     newId,
     pathOf,
@@ -19,9 +21,10 @@ import {
     restoreNode,
     sizeOf,
     typeLabel,
-    WALLPAPER_COPY
+    WALLPAPER_COPY,
+    withoutNested
 } from '../lib/file-system'
-import { asset } from '../lib/asset'
+import { asset, isEncoded } from '../lib/asset'
 import { MAX_IMPORT_BYTES, readImport } from '../lib/import-files'
 import { appForFile } from './apps'
 import { useFiles } from './files-context'
@@ -89,7 +92,8 @@ export const useFileActions = (surface = '') => {
         }
 
         const download = (node: FsNode) => {
-            const stored = /^(data:|\/assets\/)/.test(node.content)
+            const bundled = node.content.startsWith('/assets/') && (isImage(node) || isMedia(node))
+            const stored = bundled || isEncoded(node.content)
             const url = stored ? asset(node.content) : URL.createObjectURL(new Blob([node.content], { type: 'text/plain' }))
             const link = document.createElement('a')
             link.href = url
@@ -100,7 +104,7 @@ export const useFileActions = (surface = '') => {
 
         const open = (node: FsNode) => {
             const app = appForFile(node)
-            if (['notepad', 'wordpad', 'edge'].includes(app) && node.content.startsWith('data:')) {
+            if (['notepad', 'wordpad', 'edge'].includes(app) && isEncoded(node.content)) {
                 ask({
                     title: node.name,
                     message: 'No app here can open this type of file. You can still download it to your device.',
@@ -121,17 +125,17 @@ export const useFileActions = (surface = '') => {
             if (current()[id] && name !== current()[id].name) attempt(() => apply((fs) => renameNode(fs, id, name)))
         }
 
-        const recycle = (ids: string[]) => attempt(() => apply((fs) => ids.reduce(recycleNode, fs)))
+        const recycle = (ids: string[]) => attempt(() => apply((fs) => withoutNested(fs, ids).reduce(recycleNode, fs)))
 
         const purge = async (ids: string[]) => {
             const message = `Are you sure you want to permanently delete ${plural(ids.length)}?`
             const answer = await ask({ title: 'Delete', message, tone: 'warning', buttons: ['Yes', 'No'] })
-            if (answer === 'Yes') attempt(() => apply((fs) => ids.reduce(purgeNode, fs)))
+            if (answer === 'Yes') attempt(() => apply((fs) => withoutNested(fs, ids).reduce(purgeNode, fs)))
         }
 
         const remove = (ids: string[], permanent = false) => {
             if (!ids.length) return
-            const inRecycleBin = ids.some((id) => current()[id]?.parentId === RECYCLE)
+            const inRecycleBin = ids.some((id) => isInside(current(), id, RECYCLE))
             if (permanent || inRecycleBin) purge(ids)
             else recycle(ids)
         }
@@ -147,7 +151,7 @@ export const useFileActions = (surface = '') => {
         }
 
         const move = (ids: string[], parentId: string) =>
-            attempt(() => apply((fs) => ids.filter((id) => fs[id]).reduce((next, id) => moveNode(next, id, parentId), fs)))
+            attempt(() => apply((fs) => withoutNested(fs, ids).reduce((next, id) => moveNode(next, id, parentId), fs)))
 
         const paste = (parentId: string) => {
             if (!clipboard) return
@@ -156,7 +160,7 @@ export const useFileActions = (surface = '') => {
                 if (move(ids, parentId)) setClipboard(null)
                 return
             }
-            attempt(() => apply((fs) => ids.reduce((next, id) => copyNode(next, id, parentId), fs)))
+            attempt(() => apply((fs) => withoutNested(fs, ids).reduce((next, id) => copyNode(next, id, parentId), fs)))
         }
 
         const showProperties = (node: FsNode) => {

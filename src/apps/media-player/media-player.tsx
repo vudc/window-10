@@ -23,6 +23,7 @@ const MediaPlayer = ({ windowId, payload }: AppProps) => {
     const { ask } = useShell()
     const media = useRef<HTMLVideoElement>(null)
     const canvas = useRef<HTMLCanvasElement>(null)
+    const openedPayload = useRef(payload)
     const autoplay = useRef(Boolean(payload.nodeId))
     const [currentId, setCurrentId] = useState(payload.nodeId ?? null)
     const [playing, setPlaying] = useState(false)
@@ -78,6 +79,13 @@ const MediaPlayer = ({ windowId, payload }: AppProps) => {
             setCurrentId(id)
         }
     }
+
+    useEffect(() => {
+        if (payload === openedPayload.current) return
+        openedPayload.current = payload
+        if (payload.nodeId) select(payload.nodeId)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [payload])
 
     const step = (delta: number) => {
         if (!library.length) return

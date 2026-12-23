@@ -1,5 +1,6 @@
 export type Theme = 'light' | 'dark'
 export type IconSize = 'small' | 'medium' | 'large'
+export const ICON_SIZES: IconSize[] = ['large', 'medium', 'small']
 export type SortKey = 'name' | 'type' | 'modified' | 'size'
 
 export interface GridPosition {

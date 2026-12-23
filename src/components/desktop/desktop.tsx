@@ -3,7 +3,7 @@ import { DragEvent, MouseEvent, PointerEvent, useMemo, useRef, useState } from '
 import { getDraggedItems, hasDraggedItems, setDraggedItems } from '../../lib/drag-items'
 import { childrenOf, DESKTOP, FsNode, RECYCLE, ROOT, sizeOf, typeLabel } from '../../lib/file-system'
 import { moveIcons, placeIcons } from '../../lib/icon-grid'
-import { IconSize, SortKey } from '../../lib/settings'
+import { ICON_SIZES, IconSize, SortKey } from '../../lib/settings'
 import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
 import { MenuItem, useShell } from '../../system/shell-context'
@@ -46,6 +46,7 @@ const Desktop = () => {
     const actions = useFileActions(SURFACE)
     const area = useWorkArea()
     const renamingId = renaming?.surface === SURFACE ? renaming.id : null
+    const pressedSelected = useRef(false)
     const marqueeStart = useRef<{ x: number; y: number; base: string[] }>(null)
     const [marquee, setMarquee] = useState<Box | null>(null)
     const [dropTarget, setDropTarget] = useState<string | null>(null)
@@ -98,12 +99,11 @@ const Desktop = () => {
 
     const openDesktopMenu = (event: MouseEvent) => {
         event.preventDefault()
-        const sizes: IconSize[] = ['large', 'medium', 'small']
         const menu: MenuItem[] = [
             {
                 label: 'View',
                 items: [
-                    ...sizes.map((size) => ({
+                    ...ICON_SIZES.map((size) => ({
                         label: `${size[0].toUpperCase()}${size.slice(1)} icons`,
                         checked: settings.iconSize === size,
                         onSelect: () => change({ iconSize: size, iconPositions: {} })
@@ -267,9 +267,10 @@ const Desktop = () => {
                         style={{ ...boxOf(item.id), height: undefined, minHeight: cell.height - 4 }}
                         onPointerDown={(event) => {
                             dispatch({ type: 'blur' })
-                            if (event.button === 0 && !selected.includes(item.id)) select(item.id, event)
+                            pressedSelected.current = selected.includes(item.id)
+                            if (event.button === 0 && !pressedSelected.current) select(item.id, event)
                         }}
-                        onClick={(event) => (event.ctrlKey ? null : select(item.id, event))}
+                        onClick={(event) => (!event.ctrlKey || pressedSelected.current) && select(item.id, event)}
                         onDoubleClick={() => openItem(item)}
                         onContextMenu={(event) => openItemMenu(event, item)}
                         onDragStart={(event) => dragItem(event, item)}
