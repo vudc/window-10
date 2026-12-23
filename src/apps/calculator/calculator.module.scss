@@ -1,0 +1,95 @@
+.calculator {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 3px;
+    background: var(--bg-soft);
+}
+
+.mode {
+    padding: 10px 12px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.expression {
+    min-height: 20px;
+    padding: 0 14px;
+    overflow: hidden;
+    font-size: 14px;
+    color: var(--text-soft);
+    text-align: right;
+    white-space: nowrap;
+    direction: rtl;
+
+    span {
+        unicode-bidi: plaintext;
+    }
+}
+
+.display {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 72px;
+    padding: 0 12px;
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: text;
+}
+
+.memory {
+    display: flex;
+
+    button {
+        flex: 1;
+        padding: 8px 0;
+
+        &:hover:not(:disabled) {
+            background: var(--bg-control);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+        }
+    }
+}
+
+.keys {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+
+    button {
+        font-size: 16px;
+        background: color-mix(in srgb, var(--bg-soft) 60%, var(--bg));
+
+        &:hover {
+            background: var(--bg-control);
+        }
+
+        &:active {
+            background: #a6a6a6;
+        }
+    }
+}
+
+.digit {
+    font-weight: 600;
+    background: var(--bg) !important;
+
+    &:hover {
+        background: var(--bg-control) !important;
+    }
+}
+
+.equals {
+    color: var(--on-accent);
+    background: color-mix(in srgb, var(--accent) 75%, var(--bg)) !important;
+
+    &:hover {
+        background: var(--accent) !important;
+    }
+}

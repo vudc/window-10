@@ -1,0 +1,119 @@
+import dynamic from 'next/dynamic'
+import { ComponentType } from 'react'
+import { extensionOf, FsNode, isImage } from '../lib/file-system'
+import { Size, WindowPayload } from '../lib/window-manager'
+
+export interface AppProps {
+    windowId: string
+    payload: WindowPayload
+}
+
+export interface AppDefinition {
+    id: string
+    name: string
+    component: ComponentType<AppProps>
+    size: Size
+    minSize?: Size
+    singleton?: boolean
+    resizable?: boolean
+    tile?: 'small' | 'medium' | 'wide'
+    keywords?: string
+}
+
+const lazy = (loader: () => Promise<{ default: ComponentType<AppProps> }>) => dynamic<AppProps>(loader, { ssr: false })
+
+export const APPS: AppDefinition[] = [
+    {
+        id: 'calculator',
+        name: 'Calculator',
+        component: lazy(() => import('../apps/calculator/calculator')),
+        size: { width: 322, height: 500 },
+        minSize: { width: 280, height: 420 },
+        keywords: 'math sum'
+    },
+    {
+        id: 'terminal',
+        name: 'Command Prompt',
+        component: lazy(() => import('../apps/terminal/terminal')),
+        size: { width: 860, height: 480 },
+        keywords: 'cmd console shell'
+    },
+    {
+        id: 'explorer',
+        name: 'File Explorer',
+        component: lazy(() => import('../apps/explorer/explorer')),
+        size: { width: 980, height: 600 },
+        minSize: { width: 420, height: 300 },
+        tile: 'wide',
+        keywords: 'files folder this pc'
+    },
+    {
+        id: 'edge',
+        name: 'Microsoft Edge',
+        component: lazy(() => import('../apps/edge/edge')),
+        size: { width: 1080, height: 660 },
+        minSize: { width: 420, height: 300 },
+        keywords: 'browser internet web'
+    },
+    {
+        id: 'minesweeper',
+        name: 'Minesweeper',
+        component: lazy(() => import('../apps/minesweeper/minesweeper')),
+        size: { width: 330, height: 440 },
+        minSize: { width: 300, height: 380 },
+        keywords: 'game'
+    },
+    {
+        id: 'notepad',
+        name: 'Notepad',
+        component: lazy(() => import('../apps/notepad/notepad')),
+        size: { width: 760, height: 500 },
+        keywords: 'text editor'
+    },
+    {
+        id: 'paint',
+        name: 'Paint',
+        component: lazy(() => import('../apps/paint/paint')),
+        size: { width: 1020, height: 640 },
+        minSize: { width: 480, height: 360 },
+        keywords: 'draw picture'
+    },
+    {
+        id: 'photos',
+        name: 'Photos',
+        component: lazy(() => import('../apps/photos/photos')),
+        size: { width: 900, height: 600 },
+        tile: 'wide',
+        keywords: 'image picture viewer'
+    },
+    {
+        id: 'settings',
+        name: 'Settings',
+        component: lazy(() => import('../apps/settings/settings')),
+        size: { width: 1000, height: 640 },
+        minSize: { width: 420, height: 360 },
+        singleton: true,
+        keywords: 'control panel personalization wallpaper'
+    },
+    {
+        id: 'taskmgr',
+        name: 'Task Manager',
+        component: lazy(() => import('../apps/task-manager/task-manager')),
+        size: { width: 640, height: 520 },
+        singleton: true,
+        keywords: 'process performance'
+    }
+]
+
+export const appById = (id: string) => APPS.find((app) => app.id === id)
+
+export const searchApps = (query: string) => {
+    const needle = query.trim().toLowerCase()
+    return needle ? APPS.filter((app) => `${app.name} ${app.keywords ?? ''}`.toLowerCase().includes(needle)) : []
+}
+
+export const appForFile = (node: FsNode) => {
+    if (node.type === 'folder') return 'explorer'
+    if (isImage(node)) return 'photos'
+    return ['url', 'html'].includes(extensionOf(node.name)) ? 'edge' : 'notepad'
+}

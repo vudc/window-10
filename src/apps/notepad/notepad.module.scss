@@ -1,0 +1,65 @@
+.notepad {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.text {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    padding: 4px 6px;
+    font-family: Consolas, 'Courier New', monospace;
+    line-height: 1.25;
+    color: var(--text);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    resize: none;
+}
+
+.find {
+    position: absolute;
+    top: 30px;
+    right: 22px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+
+    input {
+        width: 130px;
+        height: 24px;
+        padding: 0 6px;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid #8a8a8a;
+    }
+
+    button {
+        height: 24px;
+        padding: 0 8px;
+
+        &:hover {
+            background: var(--bg-hover);
+        }
+    }
+}
+
+.status {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--line);
+
+    span {
+        min-width: 90px;
+        padding: 3px 10px;
+        border-left: 1px solid var(--line);
+    }
+}

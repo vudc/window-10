@@ -1,0 +1,25 @@
+.layer {
+    position: absolute;
+    inset: 0 0 var(--taskbar-height);
+    z-index: 10;
+    pointer-events: none;
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-content: center;
+    padding-top: 28px;
+    font-size: 18px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.72);
+    pointer-events: auto;
+    animation: fade 0.18s;
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}

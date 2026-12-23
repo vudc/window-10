@@ -1,20 +1,16 @@
-import Layout from 'components/layout'
-import { useEffect } from 'react'
-import 'bootstrap/dist/css/bootstrap.min.css'
+import { AppProps } from 'next/app'
+import Head from 'next/head'
 import 'styles/main.scss'
 
-// run saga middle ware
-
-const MyApp = ({ Component, pageProps }: any) => {
-
-    useEffect(() => {
-       // document.getElementById('__next').requestFullscreen()
-    },[])
-    return (
-        <Layout>
-            <Component {...pageProps} />
-        </Layout>
-    )
-}
+const MyApp = ({ Component, pageProps }: AppProps) => (
+    <>
+        <Head>
+            <title>Windows 10 Web</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <meta name="description" content="The Windows 10 desktop experience, rebuilt for the web." />
+        </Head>
+        <Component {...pageProps} />
+    </>
+)
 
 export default MyApp

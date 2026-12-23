@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev -p 4500",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --test \"tests/*.test.mjs\"",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.34",
@@ -13,16 +15,13 @@
     "@fortawesome/free-solid-svg-icons": "^5.15.2",
     "@fortawesome/react-fontawesome": "^0.1.14",
     "@headlessui/react": "^1.7.17",
-    "bootstrap": "^5.3.1",
     "classnames": "^2.2.6",
     "eslint-config-next": "^13.4.19",
     "firebase": "^8.2.7",
     "framer-motion": "^3.10.5",
     "next": "^13.4.19",
     "react": "^18.2.0",
-    "react-bootstrap": "^2.8.0",
     "react-dom": "^18.2.0",
-    "react-draggable": "^4.4.5",
     "sass": "^1.32.7"
   },
   "devDependencies": {

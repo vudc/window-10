@@ -1,7 +1,8 @@
-import { Desktop } from 'components/desktop'
+import dynamic from 'next/dynamic'
+import BootScreen from 'components/lock-screen/boot-screen'
 
-export default function Home() {
-    return <div>
-        <Desktop />
-    </div>
-}
+const Shell = dynamic(() => import('components/shell'), { ssr: false, loading: () => <BootScreen /> })
+
+const Home = () => <Shell />
+
+export default Home

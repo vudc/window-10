@@ -1,0 +1,305 @@
+import cn from 'classnames'
+import { NETWORKS } from '../../components/flyouts/network'
+import Slider from '../../components/slider'
+import { wallpaperStyle } from '../../components/wallpaper'
+import { asset } from '../../lib/asset'
+import { formatLongDate, formatTime } from '../../lib/clock'
+import { DRIVE, formatSize, isImage, isInside, RECYCLE, sizeOf } from '../../lib/file-system'
+import { ACCENTS, defaultSettings, Settings, SOLID_COLORS, WALLPAPERS } from '../../lib/settings'
+import { playSound } from '../../lib/sound'
+import { clearAll } from '../../lib/storage'
+import { appById } from '../../system/apps'
+import { useFiles } from '../../system/files-context'
+import { useSettings } from '../../system/settings-context'
+import { useShell } from '../../system/shell-context'
+import { useFileActions } from '../../system/use-file-actions'
+import { useNow } from '../../system/use-now'
+import { Choice, Field, Toggle } from './controls'
+import styles from './settings.module.scss'
+
+const STORAGE_BYTES = 5 * 1024 * 1024
+
+const DisplayPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <h3>Brightness and color</h3>
+            <Field label="Change brightness">
+                <Slider label="Change brightness" min={20} value={settings.brightness} onChange={(brightness) => change({ brightness })} />
+                {settings.brightness}%
+            </Field>
+            <Toggle label="Night light" on={settings.nightLight} onChange={(nightLight) => change({ nightLight })} />
+            <h3>Scale and layout</h3>
+            <Choice
+                label="Desktop icon size"
+                value={settings.iconSize}
+                options={[
+                    { value: 'small', label: 'Small' },
+                    { value: 'medium', label: 'Medium (Recommended)' },
+                    { value: 'large', label: 'Large' }
+                ]}
+                onChange={(iconSize) => change({ iconSize, iconPositions: {} })}
+            />
+            <dl className={styles.facts}>
+                <dt>Display resolution</dt>
+                <dd>
+                    {window.innerWidth} × {window.innerHeight}
+                </dd>
+            </dl>
+        </>
+    )
+}
+
+const SoundPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <Field label="Master volume">
+                <Slider
+                    label="Master volume"
+                    value={settings.volume}
+                    onChange={(volume) => change({ volume, muted: false })}
+                    onCommit={() => playSound('volume', settings.volume)}
+                />
+                {settings.volume}
+            </Field>
+            <Toggle label="Mute" on={settings.muted} onChange={(muted) => change({ muted })} />
+            <button className={styles.button} onClick={() => playSound('notify', settings.muted ? 0 : settings.volume)}>
+                Test
+            </button>
+        </>
+    )
+}
+
+const NotificationsPage = () => {
+    const { settings, change } = useSettings()
+    const { notify } = useShell()
+    return (
+        <>
+            <Toggle
+                label="Show notification banners"
+                on={!settings.focusAssist}
+                onChange={(show) => change({ focusAssist: !show })}
+            />
+            <p>When banners are off (Focus assist), notifications go straight to the action center.</p>
+            <button
+                className={styles.button}
+                onClick={() => notify({ appId: 'settings', title: 'Test notification', body: 'Notifications are working.' })}
+            >
+                Send a test notification
+            </button>
+        </>
+    )
+}
+
+const StoragePage = () => {
+    const { fs } = useFiles()
+    const { ask } = useShell()
+    const actions = useFileActions()
+    const used = sizeOf(fs, DRIVE)
+    const recycled = sizeOf(fs, RECYCLE)
+
+    const reset = async () => {
+        const message = 'This permanently removes every file you created here and restores all settings to their defaults.'
+        const answer = await ask({ title: 'Reset this PC', message, tone: 'warning', buttons: ['Reset', 'Cancel'] })
+        if (answer !== 'Reset') return
+        window.addEventListener('pagehide', clearAll)
+        window.location.reload()
+    }
+
+    return (
+        <>
+            <h3>Local Disk (C:)</h3>
+            <div className={styles.meter}>
+                <i style={{ width: `${Math.min(100, (used / STORAGE_BYTES) * 100)}%` }} />
+            </div>
+            <p>
+                {formatSize(used)} used. Browsers usually allow about {formatSize(STORAGE_BYTES)} per site.
+            </p>
+            <h3>Recycle Bin</h3>
+            <p>{formatSize(recycled)} in the Recycle Bin.</p>
+            <button className={styles.button} onClick={actions.emptyBin}>
+                Empty Recycle Bin
+            </button>
+            <h3>Reset this PC</h3>
+            <p>Start over with the original files and settings.</p>
+            <button className={styles.button} onClick={reset}>
+                Get started
+            </button>
+        </>
+    )
+}
+
+const AboutPage = () => (
+    <>
+        <h3>Device specifications</h3>
+        <dl className={styles.facts}>
+            <dt>Device name</dt>
+            <dd>WEB-DESKTOP</dd>
+            <dt>Processor</dt>
+            <dd>{navigator.hardwareConcurrency} logical cores</dd>
+            <dt>Browser</dt>
+            <dd>{navigator.userAgent}</dd>
+        </dl>
+        <h3>Windows specifications</h3>
+        <dl className={styles.facts}>
+            <dt>Edition</dt>
+            <dd>Windows 10 Web</dd>
+            <dt>Version</dt>
+            <dd>22H2</dd>
+            <dt>OS build</dt>
+            <dd>19045.3803</dd>
+        </dl>
+        <p>An open source recreation built with Next.js. Not affiliated with Microsoft.</p>
+    </>
+)
+
+const BackgroundPage = () => {
+    const { settings, change } = useSettings()
+    const { fs } = useFiles()
+    const own = Object.values(fs)
+        .filter((node) => isImage(node) && !isInside(fs, node.id, RECYCLE))
+        .map((node) => node.content)
+    const pictures = Array.from(new Set([...WALLPAPERS, ...own]))
+    return (
+        <>
+            <div className={styles.preview} style={wallpaperStyle(settings)}>
+                <div>Sample text</div>
+                <span />
+            </div>
+            <h3>Choose your picture</h3>
+            <div className={cn(styles.swatches, styles.pictures)}>
+                {pictures.map((picture, index) => (
+                    <button
+                        key={picture}
+                        aria-label={`Picture ${index + 1}`}
+                        aria-pressed={settings.wallpaper === picture}
+                        style={{ backgroundImage: `url("${asset(picture)}")` }}
+                        onClick={() => change({ wallpaper: picture })}
+                    />
+                ))}
+            </div>
+            <Choice<Settings['wallpaperFit']>
+                label="Choose a fit"
+                value={settings.wallpaperFit}
+                options={[
+                    { value: 'cover', label: 'Fill' },
+                    { value: 'contain', label: 'Fit' },
+                    { value: 'repeat', label: 'Tile' }
+                ]}
+                onChange={(wallpaperFit) => change({ wallpaperFit })}
+            />
+            <h3>Or a solid color</h3>
+            <div className={styles.swatches}>
+                {SOLID_COLORS.map((color) => (
+                    <button
+                        key={color}
+                        aria-label={`Color ${color}`}
+                        aria-pressed={settings.wallpaper === color}
+                        style={{ background: color }}
+                        onClick={() => change({ wallpaper: color })}
+                    />
+                ))}
+            </div>
+        </>
+    )
+}
+
+const ColorsPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <Choice<Settings['theme']>
+                label="Choose your default app mode"
+                value={settings.theme}
+                options={[
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' }
+                ]}
+                onChange={(theme) => change({ theme })}
+            />
+            <Toggle label="Transparency effects" on={settings.transparency} onChange={(transparency) => change({ transparency })} />
+            <h3>Choose your accent color</h3>
+            <div className={styles.swatches}>
+                {ACCENTS.map((color) => (
+                    <button
+                        key={color}
+                        aria-label={`Accent ${color}`}
+                        aria-pressed={settings.accent === color}
+                        style={{ background: color }}
+                        onClick={() => change({ accent: color })}
+                    />
+                ))}
+                <input type="color" aria-label="Custom accent" value={settings.accent} onChange={(event) => change({ accent: event.target.value })} />
+            </div>
+            <Toggle label="Show accent color on the taskbar" on={settings.accentTaskbar} onChange={(accentTaskbar) => change({ accentTaskbar })} />
+        </>
+    )
+}
+
+const TaskbarPage = () => {
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <Toggle label="Show seconds in the clock" on={settings.showSeconds} onChange={(showSeconds) => change({ showSeconds })} />
+            <h3>Pinned apps</h3>
+            <p>{settings.pinned.map((id) => appById(id)?.name).filter(Boolean).join(', ') || 'Nothing is pinned.'}</p>
+            <p>Right-click an app in Start or on the taskbar to pin or unpin it.</p>
+            <button className={styles.button} onClick={() => change({ pinned: defaultSettings.pinned, tiles: defaultSettings.tiles })}>
+                Restore default pins
+            </button>
+        </>
+    )
+}
+
+const NetworkPage = () => {
+    const { settings, change } = useSettings()
+    const online = settings.wifi && !settings.airplane
+    return (
+        <>
+            <Toggle label="Wi-Fi" on={online} onChange={(wifi) => change({ wifi, airplane: wifi ? false : settings.airplane })} />
+            <Toggle label="Airplane mode" on={settings.airplane} onChange={(airplane) => change({ airplane })} />
+            <Toggle label="Bluetooth" on={settings.bluetooth && !settings.airplane} disabled={settings.airplane} onChange={(bluetooth) => change({ bluetooth })} />
+            {online && (
+                <Choice
+                    label="Network"
+                    value={settings.network}
+                    options={[{ value: '', label: 'Not connected' }, ...NETWORKS.map((name) => ({ value: name, label: name }))]}
+                    onChange={(network) => change({ network })}
+                />
+            )}
+            <p>These switches are part of the simulation. They do not change your real connection.</p>
+        </>
+    )
+}
+
+const TimePage = () => {
+    const now = useNow()
+    const { settings, change } = useSettings()
+    return (
+        <>
+            <h3>Current date and time</h3>
+            <p style={{ fontSize: 18 }}>
+                {formatTime(now, settings.clock24, true)}, {formatLongDate(now)}, {now.getFullYear()}
+            </p>
+            <Toggle label="Use the 24-hour clock" on={settings.clock24} onChange={(clock24) => change({ clock24 })} />
+            <dl className={styles.facts}>
+                <dt>Time zone</dt>
+                <dd>{Intl.DateTimeFormat().resolvedOptions().timeZone}</dd>
+            </dl>
+        </>
+    )
+}
+
+export const PAGES: Record<string, () => JSX.Element> = {
+    display: DisplayPage,
+    sound: SoundPage,
+    notifications: NotificationsPage,
+    storage: StoragePage,
+    about: AboutPage,
+    background: BackgroundPage,
+    colors: ColorsPage,
+    taskbar: TaskbarPage,
+    network: NetworkPage,
+    time: TimePage
+}
