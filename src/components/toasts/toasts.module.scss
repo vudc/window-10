@@ -1,0 +1,52 @@
+.stack {
+    position: fixed;
+    right: 12px;
+    bottom: calc(var(--taskbar-height) + 12px);
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    width: min(364px, calc(100vw - 24px));
+    padding: 16px 36px 18px 16px;
+    background: var(--panel);
+    color: var(--panel-text);
+    border: 1px solid var(--panel-line);
+    text-align: left;
+    animation: slide 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+
+    strong {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    p {
+        margin-top: 2px;
+        font-size: 13px;
+        color: #c8c8c8;
+        overflow-wrap: anywhere;
+    }
+}
+
+.close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 6px;
+    opacity: 0.7;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+@keyframes slide {
+    from {
+        transform: translateX(110%);
+    }
+}

@@ -1,0 +1,82 @@
+.game {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.table {
+    flex: 1;
+    display: flex;
+    padding: 10px;
+    overflow: auto;
+    background: #c0c0c0;
+}
+
+.frame {
+    margin: auto;
+    padding: 8px;
+    border: 3px solid;
+    border-color: #fff #808080 #808080 #fff;
+}
+
+.panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 5px;
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+
+    output {
+        width: 54px;
+        padding: 0 4px;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 32px;
+        color: #f00;
+        text-align: right;
+        background: #000;
+    }
+
+    button {
+        width: 34px;
+        height: 34px;
+        font-size: 20px;
+        line-height: 1;
+        border: 3px solid;
+        border-color: #fff #808080 #808080 #fff;
+
+        &:active {
+            border-color: #808080 #fff #fff #808080;
+        }
+    }
+}
+
+.board {
+    display: grid;
+    border: 3px solid;
+    border-color: #808080 #fff #fff #808080;
+}
+
+.cell {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    font-family: Verdana, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    border: 3px solid;
+    border-color: #fff #808080 #808080 #fff;
+}
+
+.open {
+    border: 1px solid #909090;
+}
+
+.exploded {
+    background: #f00;
+}

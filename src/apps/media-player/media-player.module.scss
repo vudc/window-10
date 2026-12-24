@@ -1,0 +1,127 @@
+.player {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: #fff;
+    background: #171717;
+}
+
+.main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.library {
+    width: 260px;
+    flex-shrink: 0;
+    padding: 12px 0;
+    overflow-y: auto;
+    background: #222;
+
+    h2 {
+        padding: 0 16px 10px;
+        font-size: 20px;
+        font-weight: 300;
+    }
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 16px;
+        font-size: 14px;
+        text-align: left;
+
+        &:hover {
+            background: #333;
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    @container (max-width: 620px) {
+        width: 52px;
+
+        h2,
+        span {
+            display: none;
+        }
+    }
+}
+
+.current {
+    color: color-mix(in srgb, var(--accent) 45%, #fff);
+    background: #2e2e2e;
+}
+
+.stage {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-width: 0;
+    background: #0b0b0b;
+
+    video,
+    canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    p {
+        z-index: 1;
+        padding: 20px;
+        font-size: 24px;
+        font-weight: 300;
+        text-align: center;
+        overflow-wrap: anywhere;
+        text-shadow: 0 0 8px #000;
+    }
+}
+
+.controls {
+    flex-shrink: 0;
+    padding: 10px 16px 12px;
+    background: #2b2b2b;
+}
+
+.seek {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 38px;
+
+        &:hover:not(:disabled) {
+            background: #444;
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+
+        &[aria-pressed='true'] {
+            color: color-mix(in srgb, var(--accent) 45%, #fff);
+        }
+    }
+}

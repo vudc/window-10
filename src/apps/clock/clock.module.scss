@@ -1,0 +1,163 @@
+.clock {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-size: 14px;
+}
+
+.tabs {
+    display: flex;
+    flex-shrink: 0;
+    background: var(--bg-soft);
+
+    button {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 10px 4px 8px;
+        font-size: 12px;
+        border-bottom: 3px solid transparent;
+
+        &:hover {
+            background: var(--bg-hover);
+        }
+
+        &[aria-selected='true'] {
+            border-color: var(--accent);
+        }
+    }
+}
+
+.body {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.alarm {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+
+    > div {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        font-size: 26px;
+        font-weight: 300;
+    }
+
+    small {
+        display: block;
+        color: var(--text-soft);
+    }
+}
+
+.off {
+    opacity: 0.55;
+}
+
+.icon {
+    padding: 8px;
+
+    &:hover {
+        background: var(--bg-hover);
+    }
+}
+
+.form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+
+    input,
+    select {
+        height: 32px;
+        padding: 0 8px;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid #8a8a8a;
+    }
+
+    input[type='number'] {
+        width: 64px;
+    }
+}
+
+.days {
+    display: flex;
+    gap: 3px;
+
+    button {
+        width: 30px;
+        height: 30px;
+        background: var(--bg-control);
+
+        &[aria-pressed='true'] {
+            color: var(--on-accent);
+            background: var(--accent);
+        }
+    }
+}
+
+.button {
+    height: 32px;
+    padding: 0 20px;
+    background: var(--bg-control);
+
+    &:hover:not(:disabled) {
+        box-shadow: inset 0 0 0 2px #999;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+    }
+}
+
+.primary {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.big {
+    margin: 24px 0;
+    font-size: clamp(38px, 13cqw, 72px);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.laps {
+    max-width: 320px;
+    margin: 0 auto;
+    font-variant-numeric: tabular-nums;
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 4px;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+.empty {
+    padding: 30px 0;
+    color: var(--text-soft);
+    text-align: center;
+}

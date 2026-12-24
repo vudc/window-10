@@ -1,3 +1,58 @@
 .desktop {
-    padding: 8px;
+    position: absolute;
+    inset: 0 0 var(--work-bottom);
+    overflow: hidden;
+}
+
+.icon {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 3px;
+    color: #fff;
+    text-align: center;
+    border: 1px solid transparent;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.22);
+    }
+}
+
+.selected,
+.selected:hover {
+    background: rgba(140, 195, 240, 0.32);
+    border-color: rgba(170, 210, 245, 0.6);
+    z-index: 1;
+}
+
+.target {
+    background: rgba(140, 195, 240, 0.5);
+}
+
+.cut {
+    opacity: 0.55;
+}
+
+.label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+
+.selected .label {
+    -webkit-line-clamp: 5;
+}
+
+.marquee {
+    position: absolute;
+    background: rgba(0, 120, 215, 0.3);
+    border: 1px solid #0078d7;
+    pointer-events: none;
 }
