@@ -349,6 +349,16 @@ export const scenarios = [
         }
     ],
     [
+        'vscode opens this repository',
+        async ({ page, win, shot }) => {
+            await page.locator('[data-icon="Visual Studio Code"]').dblclick()
+            await win('vscode').waitFor()
+            const editor = page.frameLocator('iframe[title="window-10 repository"]')
+            await editor.getByRole('treeitem', { name: 'next.config.js' }).first().waitFor({ timeout: 40000 })
+            await shot('vscode')
+        }
+    ],
+    [
         'games edge taskmgr',
         async ({ page, assert, win, start, shot, menu }) => {
             await start('Minesweeper')

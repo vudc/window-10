@@ -18,7 +18,7 @@ I've always been interested in working with CSS.
 -   **Vietnamese typing**: switch the taskbar language to VIE and type Telex in any text box.
 -   **Settings**: dark mode, accent colors, wallpaper, night light, brightness, sound, notifications, and more.
 
-**Apps**: File Explorer, Edge, Notepad, WordPad, Paint, Photos, Media Player, Calculator, Calendar, Alarms & Clock, Sticky Notes, Command Prompt, Task Manager, Settings, Solitaire, and Minesweeper.
+**Apps**: File Explorer, Edge, Notepad, WordPad, Paint, Photos, Media Player, Calculator, Calendar, Alarms & Clock, Sticky Notes, Command Prompt, Task Manager, Visual Studio Code (this repository, read-only, through github1s.com), Settings, Solitaire, and Minesweeper.
 
 Everything is stored in your browser. Nothing is uploaded. Settings > Storage > Reset this PC clears it.
 

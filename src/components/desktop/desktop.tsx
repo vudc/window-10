@@ -4,6 +4,7 @@ import { getDraggedItems, hasDraggedItems, setDraggedItems } from '../../lib/dra
 import { childrenOf, DESKTOP, FsNode, RECYCLE, ROOT, sizeOf, typeLabel } from '../../lib/file-system'
 import { moveIcons, placeIcons } from '../../lib/icon-grid'
 import { ICON_SIZES, IconSize, SortKey } from '../../lib/settings'
+import { appById } from '../../system/apps'
 import { useFiles } from '../../system/files-context'
 import { useSettings } from '../../system/settings-context'
 import { MenuItem, useShell } from '../../system/shell-context'
@@ -36,7 +37,7 @@ const CELLS: Record<IconSize, { width: number; height: number; icon: number }> =
 }
 const PADDING = 6
 const SURFACE = 'desktop'
-const SHORTCUT_APPS = ['edge']
+const SHORTCUT_APPS = ['edge', 'vscode']
 
 const Desktop = () => {
     const { fs, clipboard, renaming } = useFiles()
@@ -61,7 +62,7 @@ const Desktop = () => {
         () => [
             { id: ROOT, label: 'This PC', node: fs[ROOT] },
             { id: RECYCLE, label: 'Recycle Bin', node: fs[RECYCLE] },
-            ...SHORTCUT_APPS.map((appId) => ({ id: `app:${appId}`, label: 'Microsoft Edge', appId })),
+            ...SHORTCUT_APPS.map((appId) => ({ id: `app:${appId}`, label: appById(appId).name, appId })),
             ...childrenOf(fs, DESKTOP).map((node) => ({ id: node.id, label: node.name, node }))
         ],
         [fs]

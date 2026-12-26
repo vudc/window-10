@@ -149,6 +149,15 @@ const ALL_APPS: AppDefinition[] = [
         keywords: 'process performance'
     },
     {
+        id: 'vscode',
+        name: 'Visual Studio Code',
+        component: lazy(() => import('../apps/vscode/vscode')),
+        size: { width: 1100, height: 660 },
+        minSize: { width: 420, height: 300 },
+        singleton: true,
+        keywords: 'vscode code editor source github repository'
+    },
+    {
         id: 'wordpad',
         name: 'WordPad',
         component: lazy(() => import('../apps/wordpad/wordpad')),
