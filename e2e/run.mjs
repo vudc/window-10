@@ -55,7 +55,10 @@ const runScenario = async (browser, [name, scenario, { boot, ...options } = {}])
     page.setDefaultTimeout(6000)
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => {
-        if (message.type() === 'error' && !IGNORED_ERRORS.test(message.text())) errors.push(message.text())
+        const { url } = message.location()
+        // Embedded sites log their own errors
+        const embedded = /^https?:/.test(url) && !url.startsWith(BASE_URL)
+        if (message.type() === 'error' && !embedded && !IGNORED_ERRORS.test(message.text())) errors.push(message.text())
     })
     if (!boot) await page.addInitScript(() => sessionStorage.setItem('window-10:signed-in', '1'))
     const helpers = helpersFor(page)
